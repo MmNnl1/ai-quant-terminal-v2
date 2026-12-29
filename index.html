@@ -93,6 +93,20 @@ input:focus,select:focus{outline:none;border-color:#4da3ff;box-shadow:0 0 0 2px 
  .excard{padding:10px}
  h3{font-size:16px}
 }
+/* 手机 UI 对版优秀交易 App 逻辑：拇指区底部导航+大点按+安全区+单列卡片+横向滚动页签 */
+@media(max-width:767px){
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ .bottomnav{padding-bottom:env(safe-area-inset-bottom)}
+ .bottomnav button{min-height:56px}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+ .tabs::-webkit-scrollbar{display:none}
+ .tabs span{flex:0 0 auto;border-radius:999px}
+ .panel{border-radius:12px;margin-bottom:8px}
+ #px{font-size:28px;font-weight:700}
+ .buy,.sell{min-height:52px;font-size:16px;font-weight:600}
+ input,select{border-radius:8px}
+ .news div{padding:8px 0}
+}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 
 .viewpage{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;height:calc(100vh - 42px);overflow:auto}
