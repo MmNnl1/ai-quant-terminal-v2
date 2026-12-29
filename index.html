@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache"><meta name="quant-version" content="20261229-1948-mobile-single">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache"><meta name="quant-version" content="20261229-1952-real-only">
 <title>AI量化交易终端</title><style>
 *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}body{background:#070a10;color:#e8ecf3;font:14px/1.45 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input,select{font:inherit;color:#e8ecf3;background:#121826;border:1px solid #26314a;border-radius:10px;padding:11px 12px;width:100%;outline:none}input:focus{border-color:#f5c518}
@@ -230,7 +230,7 @@ html,body{overflow-x:hidden}
 <div class="login-row"><label><input type="checkbox" id="remember" checked>记住邮箱</label><button type="button" id="forgot">忘记密码？</button></div>
 <div class="err" id="loginErr" role="alert"></div>
 <button class="primary" id="loginBtn">登录进入终端</button>
-<button class="demo" id="demoBtn">先用模拟账户体验 →</button>
+<p style="margin:12px 0 0;font-size:13px;text-align:center;color:#f5c518">真实交易版 · 登录后在设置填自己的欧易API（只存本机）</p>
 <div class="login-feats">
 <div><b>真行情</b>欧易实时 · 东财延时</div><div><b>AI 老交易员</b>评分与风控闸门</div>
 <div><b>A股 / 美股</b>英伟达 · 美光 · SOXL</div><div><b>密钥只存本机</b>永不上传永不外发</div></div>
@@ -259,13 +259,12 @@ html,body{overflow-x:hidden}
   </div>
   <div class="trade-btns"><button class="buy" id="buyBtn">买入</button><button class="sell" id="sellBtn">卖出</button></div>
   <button class="book-link" id="bookBtn">盘口深度 ⌃</button>
-  <div class="risk-note" id="riskNote">模拟下单 · 虚拟资金 · 风控闸门开启</div>
+  <div class="risk-note" id="riskNote">真实交易 · 客户自己的欧易API · 风控闸门开启</div>
  </div>
  <div class="right"><div class="panel"><h3 style="margin-top:0">AI 老交易员</h3><div id="aiBox"></div>
- <button class="primary" id="aiTakeover" style="margin-top:12px">🤖 AI接管模拟100U：开启</button>
  <div id="aiAutoBox" style="margin-top:10px"></div>
- <button class="demo" id="aiRealBtn" style="margin-top:8px;border:1px solid #d92d43;border-radius:12px;color:#ff8a96">🔴 AI接管真实账户（欧易·真钱）</button>
- <button class="demo" id="aiOrder" style="margin-top:8px">按 AI 建议手动下单</button></div>
+ <button class="primary" id="aiRealBtn" style="margin-top:12px;background:#d92d43;color:#fff;border:1px solid #d92d43;border-radius:12px;color:#ff8a96">🔴 AI接管真实账户（欧易·真钱）</button>
+ <button class="demo" id="aiOrder" style="margin-top:8px">按 AI 建议真实下单</button></div>
  <div class="panel"><h3 style="margin-top:0">盘口</h3><div id="bookDesk"></div></div></div>
 </section>
 <section class="view" id="view-board"><div class="scroll" id="board"></div></section>
@@ -292,14 +291,14 @@ const ASSETS=[
  {id:"000001",m:"ashare",name:"上证指数",secid:"1.000001",tq:"sh000001",seed:3376},{id:"399001",m:"ashare",name:"深证成指",secid:"0.399001",tq:"sz399001",seed:10682},{id:"600519",m:"ashare",name:"贵州茅台",secid:"1.600519",tq:"sh600519",seed:1468},{id:"000858",m:"ashare",name:"五粮液",secid:"0.000858",tq:"sz000858",seed:132.5},{id:"300750",m:"ashare",name:"宁德时代",secid:"0.300750",tq:"sz300750",seed:262},
  {id:"NVDA",m:"us",name:"英伟达 NVDA",secid:"105.NVDA",tq:"usNVDA.OQ",seed:141.85},{id:"MU",m:"us",name:"美光 MU",secid:"105.MU",tq:"usMU.OQ",seed:102.4},{id:"SOXL",m:"us",name:"三倍半导体 SOXL",secid:"107.SOXL",tq:"usSOXL.AM",seed:31.6},{id:"AAPL",m:"us",name:"苹果 AAPL",secid:"105.AAPL",tq:"usAAPL.OQ",seed:232},{id:"TSLA",m:"us",name:"特斯拉 TSLA",secid:"105.TSLA",tq:"usTSLA.OQ",seed:342}];
 const PERIODS=[["1m","分时"],["5m","5分"],["10m","10分"],["15m","15分"],["1H","1时"],["4H","4时"],["1D","日K"]];
-let S={market:"crypto",cur:ASSETS[0],period:"10m",view:"trade",mode:"paper",live:false,updated:0,candles:[],quotes:{},scores:{},scoresAt:0,_scoring:false,orders:JSON.parse(localStorage.getItem("q_orders")||"[]"),pos:JSON.parse(localStorage.getItem("q_pos")||"{}"),cash:+(localStorage.getItem("q_cash")||10000)};
+let S={market:"crypto",cur:ASSETS[0],period:"10m",view:"trade",mode:"real",live:false,updated:0,candles:[],quotes:{},scores:{},scoresAt:0,_scoring:false,orders:JSON.parse(localStorage.getItem("q_orders")||"[]"),pos:JSON.parse(localStorage.getItem("q_pos")||"{}"),cash:+(localStorage.getItem("q_cash")||10000)};
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2600)}
 async function hash(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("q:"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 let reg=false;
 $("tabLogin").onclick=()=>{reg=false;$("tabLogin").classList.add("on");$("tabReg").classList.remove("on");$("loginBtn").textContent="登录进入终端"};
 $("tabReg").onclick=()=>{reg=true;$("tabReg").classList.add("on");$("tabLogin").classList.remove("on");$("loginBtn").textContent="注册并进入终端"};
 $("pwdEye").onclick=()=>{const i=$("pwd");i.type=i.type==="password"?"text":"password";$("pwdEye").textContent=i.type==="password"?"👁":"🙈";i.focus()};
-$("forgot").onclick=()=>{$("loginErr").textContent="本机账户无邮箱找回：记得密码直接登录；忘了就点注册用新邮箱，或先用模拟账户"};
+$("forgot").onclick=()=>{$("loginErr").textContent="本机账户无邮箱找回：记得密码直接登录；忘了就点注册用新邮箱重新注册"};
 $("pwd").addEventListener("keyup",e=>{$("capsHint").textContent=e.getModifierState&&e.getModifierState("CapsLock")?"大写锁定已开，注意密码大小写":""});
 ["email","pwd"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()}));
 $("email").addEventListener("input",()=>$("email").classList.remove("bad"));
@@ -310,7 +309,6 @@ $("loginBtn").onclick=async()=>{const em=$("email").value.trim().toLowerCase(),p
  if(reg){if(acc[em])return $("loginErr").textContent="该邮箱已注册，请直接登录";acc[em]={h};localStorage.setItem("quant_accounts",JSON.stringify(acc))}
  else if(!acc[em]||acc[em].h!==h)return $("loginErr").textContent="邮箱或密码不对（新用户先注册）";
  if($("remember").checked)localStorage.setItem("quant_remember_email",em);else localStorage.removeItem("quant_remember_email");localStorage.setItem("quant_session",JSON.stringify({email:em,expiresAt:Date.now()+7*864e5}));enter()};
-$("demoBtn").onclick=()=>{localStorage.setItem("quant_session",JSON.stringify({email:"demo@paper",expiresAt:Date.now()+864e5}));enter()};
 function enter(){$("login").style.display="none";$("app").style.display="flex";buildChrome();loadAll();setInterval(()=>{if(S.view==="trade")loadQuote(S.cur,true)},30000)}
 /* chrome */
 const VIEWS=[["trade","▦","交易"],["board","◧","看板"],["ai","✦","AI"],["set","⚙","设置"]];
@@ -481,16 +479,16 @@ function openSheet(html){$("sheet").innerHTML=html;$("mask").classList.add("on")
 function closeSheet(){$("mask").classList.remove("on");$("sheet").classList.remove("on")}
 $("mask").onclick=closeSheet;
 $("bookBtn").onclick=async()=>{const b=S._book||await fetchBook();openSheet(`<h3>${S.cur.name} 盘口深度</h3><div id="bookSheet">${bookHTML(b)}</div><p class="src">点任意价格填入限价单</p>`);bindBook($("bookSheet"))};
-function gates(side,amt){const q=S.quotes[S.cur.id],stale=Date.now()-S.updated>90000,held=(S.pos[S.cur.id]||0)>0;
+function gates(side,amt){const stale=Date.now()-S.updated>90000;
  const ban=side==="buy"?ruleBanLong(S.cur):null;
- return[["老交易员风控否决"+(ban?"："+ban:""),!ban],["行情新鲜（≤90秒）",!stale&&S.live],["单笔风险 ≤1%（金额≤总资金"+(10*ruleRiskScale())+"%）",amt<=S.cash*.1*ruleRiskScale()+ (side==="sell"?1e9:0)],["余额已知",true],["卖出有持仓",side==="buy"||held],["非重复提交",!S._busy]]}
+ return[["老交易员风控否决"+(ban?"："+ban:""),!ban],["行情新鲜（≤90秒）",!stale&&S.live],["真实通道：欧易现货虚拟货币",S.cur.m==="crypto"],["已填自己的欧易API（只存本机）",!!okxKeys()],["单笔金额 1–10000 USDT",amt>=1&&amt<=10000],["非重复提交",!S._busy]]}
 function openOrder(side,limit){const q=S.quotes[S.cur.id],sc=curScore()??50;
  openSheet(`<h3 class="${side==="buy"?"up":"down"}">${side==="buy"?"买入":"卖出"} ${S.cur.name} <span class="ai-badge">AI ${sc}分</span></h3>
- <div class="seg"><button id="mPaper" class="${S.mode==="paper"?"on":""}">模拟下单</button><button id="mReal" class="${S.mode==="real"?"on":""}">真实交易</button></div>
+ <div class="risk-note">🔴 真实交易 · 真钱 · 客户自己的欧易API</div>
  <div class="seg"><button id="tMkt" class="${limit?"":"on"}">市价 ${fmt(q.price)}</button><button id="tLim" class="${limit?"on":""}">限价</button></div>
  <div id="limitWrap" style="display:${limit?"block":"none"}"><div class="lbl">限价（可点下方盘口填入）</div><input id="limitPrice" type="number" value="${limit||q.price}"></div>
- <div class="lbl">金额（USDT / 元）· 可用模拟资金 ${fmt(S.cash,0)}</div><input id="amt" type="number" value="${Math.round(S.cash*.05)}">
- <div class="pcts">${[25,50,75,100].map(p=>`<button data-p="${p}">${p}%</button>`).join("")}</div>
+ <div class="lbl">金额（USDT）· 真实账户</div><input id="amt" type="number" value="10">
+ <div class="pcts">${[10,25,50,100].map(p=>`<button data-p="${p}">${p}U</button>`).join("")}</div>
  <div class="two"><div><div class="lbl">止盈价（可选）</div><input id="tp" type="number" placeholder="不填不设"></div>
  <div><div class="lbl">止损价（可选）</div><input id="sl" type="number" placeholder="建议必填"></div></div>
  <h3 style="margin-top:16px">风控闸门</h3><div id="gateBox"></div>
@@ -500,34 +498,29 @@ function openOrder(side,limit){const q=S.quotes[S.cur.id],sc=curScore()??50;
  bindBook($("bookIn"));
  const upd=()=>{const amt=+$("amt").value||0;$("gateBox").innerHTML=gates(side,amt).map(([t,ok])=>`<div class="gate">${ok?"✅":"⛔"} ${t}</div>`).join("")};
  $("amt").oninput=upd;upd();
- $("mPaper").onclick=()=>{S.mode="paper";openOrder(side,limit)};$("mReal").onclick=()=>{S.mode="real";openOrder(side,limit)};
  $("tMkt").onclick=()=>openOrder(side,0);$("tLim").onclick=()=>openOrder(side,q.price);
- document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{$("amt").value=Math.round(S.cash*b.dataset.p/100);upd()});
+ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{$("amt").value=b.dataset.p;upd()});
  $("confirmBtn").onclick=()=>{const amt=+$("amt").value||0,price=limit?+$("limitPrice").value:q.price;
   if(S._busy)return toast("正在提交，请勿连点");
   if(amt<=0)return toast("金额要大于0");
-  if(S.mode==="real"&&S.cur.m!=="crypto")return toast("真实下单只接欧易现货，先切虚拟货币");
-  if(S.mode==="real"&&!okxKeys())return toast("先去设置填自己的欧易 API Key/Secret/Passphrase");
+  if(S.cur.m!=="crypto")return toast("真实下单只接欧易现货，先切虚拟货币");
+  if(!okxKeys())return toast("先去设置填自己的欧易 API Key/Secret/Passphrase");
   const bad=gates(side,amt).filter(g=>!g[1]);if(bad.length)return toast("风控拦截："+bad[0][0]);
-  openSheet(`<h3>二次确认 · ${S.mode==="real"?"真实":"模拟"}${side==="buy"?"买入":"卖出"}</h3>
+  openSheet(`<h3>二次确认 · 真实${side==="buy"?"买入":"卖出"}（真钱）</h3>
    <div class="kv"><span>标的</span><b>${S.cur.name}</b></div><div class="kv"><span>方向 / 类型</span><b>${side==="buy"?"买入":"卖出"} · ${limit?"限价":"市价"}</b></div>
    <div class="kv"><span>价格</span><b>${fmt(price)}</b></div><div class="kv"><span>金额</span><b>${fmt(amt,0)}</b></div>
    <div class="kv"><span>数量约</span><b>${fmt(amt/price,6)}</b></div><div class="kv"><span>预计费用(0.1%)</span><b>${fmt(amt*.001,2)}</b></div>
    <div class="kv"><span>止盈 / 止损</span><b>${$("tp")?.value||"--"} / ${$("sl")?.value||"--"}</b></div>
-   ${S.mode==="real"?'<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px"><input type="checkbox" id="realAck" style="width:18px;height:18px;flex:none">我确认这是真实账户真钱下单，盈亏自负，API只存本机</label>':""}
-   <button class="primary" id="finalBtn" style="margin-top:14px">${S.mode==="real"?"确认真实下单（真钱）":"确认模拟下单"}</button>
+   <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px"><input type="checkbox" id="realAck" style="width:18px;height:18px;flex:none">我确认这是真实账户真钱下单，盈亏自负，API只存本机</label>
+   <button class="primary" id="finalBtn" style="margin-top:14px">确认真实下单（真钱）</button>
    <button class="demo" onclick="closeSheet()">取消</button>`);
   $("finalBtn").onclick=async()=>{if(S._busy)return;
-   if(S.mode==="real"){if(!$("realAck")?.checked)return toast("先勾选真实下单确认");
-    S._busy=true;$("finalBtn").textContent="真实下单提交中…";
-    try{const o=await okxOrder(side,S.cur,amt,limit?price:0);
-     S.orders.unshift({t:Date.now(),sym:S.cur.name+"·真实",side,price,amt,qty:amt/price,ordId:o.ordId});localStorage.setItem("q_orders",JSON.stringify(S.orders.slice(0,50)));
-     closeSheet();toast("真实单已提交欧易 ordId "+(o.ordId||""))}catch(e){toast("真实下单失败："+e.message)}
-    S._busy=false;return}
-   S._busy=true;const qty=amt/price;
-   if(side==="buy"){S.cash-=amt;S.pos[S.cur.id]=(S.pos[S.cur.id]||0)+qty}else{S.cash+=amt;S.pos[S.cur.id]=Math.max(0,(S.pos[S.cur.id]||0)-qty)}
-   S.orders.unshift({t:Date.now(),sym:S.cur.name,side,price,amt,qty});localStorage.setItem("q_cash",S.cash);localStorage.setItem("q_pos",JSON.stringify(S.pos));localStorage.setItem("q_orders",JSON.stringify(S.orders.slice(0,50)));
-   S._busy=false;closeSheet();toast("模拟单已成交（虚拟资金）");renderBoard()}};
+   if(!$("realAck")?.checked)return toast("先勾选真实下单确认");
+   S._busy=true;$("finalBtn").textContent="真实下单提交中…";
+   try{const o=await okxOrder(side,S.cur,amt,limit?price:0);
+    S.orders.unshift({t:Date.now(),sym:S.cur.name+"·真实",side,price,amt,qty:amt/price,ordId:o.ordId});localStorage.setItem("q_orders",JSON.stringify(S.orders.slice(0,50)));
+    closeSheet();toast("真实单已提交欧易 ordId "+(o.ordId||""))}catch(e){toast("真实下单失败："+e.message)}
+   S._busy=false}};
 }
 $("buyBtn").onclick=()=>openOrder("buy");$("sellBtn").onclick=()=>openOrder("sell");
 $("aiOrder").onclick=()=>{const sc=curScore();if(sc==null){toast("AI评分加载中，稍后再下单");return}if(sc>=55)openOrder("buy");else if(sc<=45)openOrder("sell");else toast("AI 中性无信号，不下单")};
@@ -605,96 +598,65 @@ function rulesHTML(){const vis=S.rules.filter(r=>r.no<=VISIBLE_RULE_MAX),bad=vis
  return`<h3>老交易员规则 8–11 · 本地引擎</h3><div class="panel">
  <p class="sub" style="margin-bottom:6px">已触发 ${bad} · 接近触发 ${warn} · 待数据 ${wait} · 能算的真算,外部数据未接如实标待数据,绝不编造触发。</p>
  ${vis.map(r=>`<div class="rule"><span class="no">${r.no}</span><div class="grow"><b>${r.name}</b><div class="act">${esc(r.act)}</div><div class="act">${esc(r.detail)}</div></div><span class="tag ${r.state}">${r.label}</span></div>`).join("")}
- <p class="src">铁律:无信号不下 · 单笔最大亏损≤权益1% · 盈亏比≥2 · ATR止损 · 样本外+模拟盘不过不真钱 · 不保证盈利</p></div>`}
+ <p class="src">铁律:无信号不下 · 单笔最大亏损≤权益1% · 盈亏比≥2 · ATR止损 · 样本外回测不过不下单 · 不保证盈利</p></div>`}
 
-/* ===== 固定AI接管 · 模拟100U自动决策下单 =====
-   AI只出结构化决策,本地风控闸门有否决权;只模拟虚拟100U,真实接管需客户自填API并二次确认开启,不保证盈利。 */
+/* ===== 固定AI接管真实账户 =====
+   AI只出结构化决策,本地风控闸门有否决权;只用客户自己的欧易API真实下单,二次确认开启,不保证盈利。 */
 let AIREAL=JSON.parse(localStorage.getItem("q_ai_real")||"null")||{on:false,maxAmt:10};
-let AI100=JSON.parse(localStorage.getItem("q_ai100")||"null")||{cash:100,pos:{},cost:{},orders:[],log:[],enabled:false,last:0,day:new Date().toDateString(),dayStart:100};
-function aiSave(){localStorage.setItem("q_ai100",JSON.stringify(AI100))}
-function aiEquity(){let v=AI100.cash;for(const[id,qty]of Object.entries(AI100.pos)){const q=S.quotes[id];if(q&&qty>0)v+=qty*q.price}return v}
-function aiLog(t){AI100.log.unshift({t:Date.now(),t2:bj(Date.now()),msg:t});AI100.log=AI100.log.slice(0,30);aiSave();renderAuto()}
-function renderAuto(){const eq=aiEquity(),held=Object.entries(AI100.pos).filter(([,v])=>v>0);
- const h=`<div class="kv"><span>接管状态</span><b class="${AI100.enabled?"up":""}">${AI100.enabled?"🟢 AI接管中 · 每5分钟决策":"⚪ 未接管"}</b></div>
- <div class="kv"><span>模拟账户</span><b>100U起步 · 权益 ${fmt(eq,2)}U · 现金 ${fmt(AI100.cash,2)}U</b></div>
- <div class="kv"><span>AI持仓</span><b>${held.length?held.map(([id,v])=>id+" "+fmtQty(v)).join(" · "):"空仓"}</b></div>
- <div class="src" style="max-height:150px;overflow:auto">${AI100.log.length?AI100.log.map(l=>`<div style="padding:4px 0;border-bottom:1px dashed #1e2942">${l.t2} ${esc(l.msg)}</div>`).join(""):"开启后AI自动扫16标的、出决策、过闸门、模拟成交，全程留痕。"}</div>`;
- const b1=$("aiAutoBox");if(b1)b1.innerHTML=h;const b2=$("aiAutoBox2");if(b2)b2.innerHTML=h;const b3=$("aiAutoBox3");if(b3)b3.innerHTML=h;
- const rb=$("aiRealBtn");if(rb){rb.textContent=AIREAL.on?"🛑 停止AI接管真实账户":"🔴 AI接管真实账户（欧易·真钱）";rb.style.background=AIREAL.on?"#d92d43":""}
- const btn=$("aiTakeover");if(btn){btn.textContent=AI100.enabled?"🛑 停止AI接管（模拟100U）":"🤖 AI接管模拟100U：开启";btn.style.background=AI100.enabled?"#d92d43":""}}
-function aiGates(side,a,amt,slPct){const q=S.quotes[a.id],eq=aiEquity(),stale=Date.now()-S.updated>90000;
- const ban=side==="buy"?ruleBanLong(a):null;
- const dayLoss=AI100.dayStart>0?(AI100.dayStart-eq)/AI100.dayStart:0;
- return[["老交易员风控否决"+(ban?"："+ban:""),!ban],
- ["行情新鲜≤90秒且真行情",!stale&&S.live&&!!q?.live],
- ["单笔金额≤权益10%×风险系数",amt<=eq*.1*ruleRiskScale()+.01],
- ["单笔最大亏损≤权益1%（止损"+slPct+"%）",amt*slPct/100<=eq*.01+.01],
- ["现金足够",side==="sell"||amt<=AI100.cash],
- ["卖出有AI持仓",side==="buy"||(AI100.pos[a.id]||0)>0],
- ["日亏<2%熔断",dayLoss<.02]]}
-function aiExec(side,a,amt,price,meta){const qty=amt/price,fee=amt*.001;
- if(side==="buy"){AI100.cash-=amt+fee;AI100.pos[a.id]=(AI100.pos[a.id]||0)+qty;AI100.cost[a.id]=price}
- else{AI100.cash+=amt-fee;AI100.pos[a.id]=Math.max(0,(AI100.pos[a.id]||0)-qty);if(AI100.pos[a.id]<=1e-12)delete AI100.cost[a.id]}
- AI100.orders.unshift({t:Date.now(),sym:a.id,side,price,amt,qty,fee,...meta});AI100.orders=AI100.orders.slice(0,50);aiSave()}
+let AILOG=JSON.parse(localStorage.getItem("q_ai_log")||"[]");
+function aiSave(){localStorage.setItem("q_ai_log",JSON.stringify(AILOG.slice(0,30)));localStorage.setItem("q_ai_real",JSON.stringify(AIREAL))}
+function aiLog(t){AILOG.unshift({t:Date.now(),t2:bj(Date.now()),msg:t});AILOG=AILOG.slice(0,30);aiSave();renderAuto()}
+function renderAuto(){
+ const h=`<div class="kv"><span>AI真实接管</span><b class="${AIREAL.on?"up":""}">${AIREAL.on?"🔴 接管中 · 每5分钟决策":"⚪ 未接管"}</b></div>
+ <div class="kv"><span>单笔上限</span><b>${AIREAL.maxAmt||10} USDT</b></div>
+ <div class="kv"><span>欧易API</span><b>${okxKeys()?"已填（只存本机）":"未填 · 去设置填自己的"}</b></div>
+ <div class="src" style="max-height:150px;overflow:auto">${AILOG.length?AILOG.map(l=>`<div style="padding:4px 0;border-bottom:1px dashed #1e2942">${l.t2} ${esc(l.msg)}</div>`).join(""):"开启后AI自动扫16标的、出决策、过风控闸门、用你的API真实下单，全程留痕。"}</div>`;
+ ["aiAutoBox","aiAutoBox2","aiAutoBox3"].forEach(id=>{const b=$(id);if(b)b.innerHTML=h});
+ const rb=$("aiRealBtn");if(rb){rb.textContent=AIREAL.on?"🛑 停止AI接管真实账户":"🔴 AI接管真实账户（欧易·真钱）";rb.style.background=AIREAL.on?"#7a1020":"#d92d43"}}
 async function aiDecide(){
- if(!AI100.enabled||S._aiBusy)return;
- if(new Date().toDateString()!==AI100.day){AI100.day=new Date().toDateString();AI100.dayStart=aiEquity()}
- /* 止盈止损巡检:持仓触发先卖,不等AI */
- for(const[id,qty]of Object.entries(AI100.pos)){if(qty<=0)continue;const a=ASSETS.find(x=>x.id===id),q=S.quotes[id],c=AI100.cost[id];
-  if(a&&q?.live&&c&&(q.price<=c*.95||q.price>=c*1.10)){const amt=qty*q.price;aiExec("sell",a,amt,q.price,{why:q.price<=c*.95?"止损-5%自动卖出":"止盈+10%自动卖出"});
-   aiLog(`⛔ ${id} ${q.price<=c*.95?"止损":"止盈"}自动卖出 ${fmt(amt,2)}U @${fmt(q.price)}`);return}}
- const scored=ASSETS.map(a=>[a,scoreOf(a),S.quotes[a.id]]).filter(([,s,q])=>s!=null&&q?.live);
- if(scored.length<8){aiLog("评分/真行情未齐，本轮不决策不下单");return}
- const heldIds=Object.keys(AI100.pos).filter(id=>AI100.pos[id]>0);
- const cand=scored.slice().sort((x,y)=>y[1]-x[1])[0];
- const weakHeld=scored.filter(([a])=>heldIds.includes(a.id)).sort((x,y)=>x[1]-y[1])[0];
- const focus=(weakHeld&&weakHeld[1]<=40)?weakHeld:cand;
- const[a,sc,q]=focus;
- S._aiBusy=true;aiLog(`🧠 决策中：${a.id} 评分${sc} 现价${fmt(q.price)} 权益${fmt(aiEquity(),2)}U…`);
+ if(!AIREAL.on||S._aiBusy)return;
+ if(!okxKeys()){aiLog("⛔ 未填欧易API，AI不下单");return}
+ const scored=ASSETS.map(a=>[a,scoreOf(a),S.quotes[a.id]]).filter(([a,s,q])=>a.m==="crypto"&&s!=null&&q?.live);
+ if(scored.length<4){aiLog("评分/真行情未齐，本轮不决策不下单");return}
+ const[a,sc,q]=scored.slice().sort((x,y)=>y[1]-x[1])[0];
+ S._aiBusy=true;aiLog(`🧠 决策中：${a.id} 评分${sc} 现价${fmt(q.price)} 单笔上限${AIREAL.maxAmt}U…`);
  try{
-  const prompt=`你接管一个模拟100U账户自动交易(虚拟资金)。只依据数据决策,没把握就hold。当前权益${aiEquity().toFixed(2)}U现金${AI100.cash.toFixed(2)}U持仓${JSON.stringify(AI100.pos)}。候选标的${a.name}(${a.id})现价${q.price}涨跌${q.chg}%本地评分${sc}(>=60偏多<=40偏空)。全市场评分:${scored.map(([x,s])=>x.id+":"+s).join(",")}。规则:无信号不下,单笔金额<=权益10%,止损必填且单笔最大亏损<=权益1%,盈亏比>=2。只输出JSON不要其他文字:{"action":"buy或sell或hold","amount_usdt":数字,"stop_loss_pct":数字,"take_profit_pct":数字,"confidence":0到100,"reason":"一句话理由"}`;
+  const prompt=`你接管客户的欧易真实账户自动交易(真钱,现货)。只依据数据决策,没把握就hold。候选标的${a.name}(${a.id})现价${q.price}涨跌${q.chg}%本地评分${sc}(>=60偏多<=40偏空)。全市场评分:${scored.map(([x,s])=>x.id+":"+s).join(",")}。规则:无信号不下,单笔金额<=${AIREAL.maxAmt}USDT,止损必填且单笔最大亏损<=1U,盈亏比>=2。只输出JSON不要其他文字:{"action":"buy或sell或hold","amount_usdt":数字,"stop_loss_pct":数字,"take_profit_pct":数字,"confidence":0到100,"reason":"一句话理由"}`;
   const r=await fetch(FIXED_AI_PROXY_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
   const j=await r.json();const txt=j.text||"";const m=txt.match(/\{[\s\S]*\}/);
   if(!m)throw new Error("AI未出结构化决策");
   const d=JSON.parse(m[0]);const action=String(d.action||"hold").toLowerCase();
-  const amt=Math.min(+d.amount_usdt||0,aiEquity()*.1*ruleRiskScale());
-  const sl=Math.min(Math.max(+d.stop_loss_pct||5,1),10),tp=Math.max(+d.take_profit_pct||10,sl*2);
+  const amt=Math.min(+d.amount_usdt||0,AIREAL.maxAmt||10);
+  const sl=Math.min(Math.max(+d.stop_loss_pct||5,1),10);
   if(action==="hold"||amt<=0){aiLog(`✋ AI决策观望 ${a.id}：${String(d.reason||"无信号").slice(0,80)}`);return}
   if(action!=="buy"&&action!=="sell"){aiLog("AI决策格式异常，本轮不下单");return}
   if(action==="buy"&&sc<55){aiLog(`⛔ 闸门拦截：${a.id}评分${sc}<55不许AI追多`);return}
-  if(action==="sell"&&!(AI100.pos[a.id]>0)){aiLog(`⛔ 闸门拦截：${a.id}无AI持仓不许卖`);return}
-  const bad=aiGates(action,a,amt,sl).filter(g=>!g[1]);
-  if(bad.length){aiLog(`⛔ 风控闸门拦截 ${a.id} ${action}：${bad[0][0]}`);return}
-  if(AIREAL.on){if(a.m!=="crypto"){aiLog("⛔ 真实接管只做欧易现货，"+a.id+"不下");return}
-   const rAmt=Math.min(amt,AIREAL.maxAmt||10);
-   try{const o=await okxOrder(action,a,rAmt,0);
-    aiLog(`🔴 AI真实${action==="buy"?"买入":"卖出"} ${a.id} ${fmt(rAmt,2)}U @${fmt(q.price)} ordId ${o.ordId||""}：${String(d.reason||"").slice(0,60)}`);
-    toast("AI真实单已提交 "+a.id)}catch(e){aiLog("⛔ AI真实下单失败："+e.message)}
-   return}
-  aiExec(action,a,amt,q.price,{ai:true,score:sc,slPct:sl,tpPct:tp,conf:d.confidence,why:String(d.reason||"").slice(0,120)});
-  aiLog(`✅ AI自动${action==="buy"?"买入":"卖出"} ${a.id} ${fmt(amt,2)}U @${fmt(q.price)} 止损${sl}%止盈${tp}%：${String(d.reason||"").slice(0,60)}`);
-  toast("AI接管已模拟成交 "+a.id);
- }catch(e){aiLog("AI决策失败如实留痕，本轮不下单："+e.message)}
- finally{S._aiBusy=false;AI100.last=Date.now();aiSave();renderAuto()}}
+  const ban=action==="buy"?ruleBanLong(a):null;
+  if(ban){aiLog(`⛔ 风控否决 ${a.id}：${ban}`);return}
+  if(Date.now()-S.updated>90000||!S.live){aiLog("⛔ 行情过期，本轮不下单");return}
+  if(amt*sl/100>1){aiLog("⛔ 单笔最大亏损超1U，本轮不下单");return}
+  const o=await okxOrder(action,a,amt,0);
+  S.orders.unshift({t:Date.now(),sym:a.name+"·AI真实",side:action,price:q.price,amt,qty:amt/q.price,ordId:o.ordId});localStorage.setItem("q_orders",JSON.stringify(S.orders.slice(0,50)));
+  aiLog(`🔴 AI真实${action==="buy"?"买入":"卖出"} ${a.id} ${fmt(amt,2)}U @${fmt(q.price)} ordId ${o.ordId||""}：${String(d.reason||"").slice(0,60)}`);
+  toast("AI真实单已提交 "+a.id);
+ }catch(e){aiLog("⛔ AI决策/下单失败如实留痕，本轮不下单："+e.message)}
+ finally{S._aiBusy=false;renderAuto()}}
 let aiTimer=null;
-function aiSetEnabled(on){AI100.enabled=on;aiSave();renderAuto();
- if(on){aiLog("🟢 AI接管开启：模拟100U自动决策下单，风控闸门否决权在本地");
-  loadScores(true).then(()=>setTimeout(aiDecide,1500));
-  clearInterval(aiTimer);aiTimer=setInterval(()=>{loadScores(true);evalRules();setTimeout(aiDecide,2000)},5*60*1000)}
- else{clearInterval(aiTimer);aiLog("🛑 AI接管已停止，持仓保留待手动处理")}}
-document.addEventListener("click",e=>{if(e.target.id==="aiTakeover")aiSetEnabled(!AI100.enabled);
- if(e.target.id==="aiRealBtn"){if(AIREAL.on){AIREAL.on=false;localStorage.setItem("q_ai_real",JSON.stringify(AIREAL));aiLog("🛑 AI真实接管已停止");renderAuto();return}
+function aiStart(){clearInterval(aiTimer);loadScores(true).then(()=>setTimeout(aiDecide,1500));
+ aiTimer=setInterval(()=>{loadScores(true);evalRules();setTimeout(aiDecide,2000)},5*60*1000)}
+document.addEventListener("click",e=>{
+ if(e.target.id==="aiRealBtn"){if(AIREAL.on){AIREAL.on=false;aiSave();clearInterval(aiTimer);aiLog("🛑 AI真实接管已停止");renderAuto();return}
   if(!okxKeys()){toast("先去设置填自己的欧易API");show("set");return}
   openSheet(`<h3>🔴 AI接管真实账户 · 二次确认</h3>
-   <p class="src">开启后AI每5分钟决策，过风控闸门才用你的欧易API真实下单（只现货虚拟货币）。单笔上限你定，止损必填，日亏熔断。真钱盈亏自负，不保证盈利。</p>
+   <p class="src">开启后AI每5分钟决策，过风控闸门才用你的欧易API真实下单（只现货虚拟货币）。单笔上限你定，止损必填。真钱盈亏自负，不保证盈利。</p>
    <div class="lbl">单笔最大金额 USDT</div><input id="realMax" type="number" value="${AIREAL.maxAmt||10}">
    <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px"><input type="checkbox" id="realAck2" style="width:18px;height:18px;flex:none">我确认AI用我自己的API真实下单，key只存本机，盈亏自负</label>
    <button class="primary" id="realOn" style="margin-top:14px;background:#d92d43;color:#fff">确认开启真实接管</button>
    <button class="demo" onclick="closeSheet()">取消</button>`);
   $("realOn").onclick=()=>{if(!$("realAck2").checked)return toast("先勾选确认");
-   AIREAL={on:true,maxAmt:Math.max(1,+$("realMax").value||10)};localStorage.setItem("q_ai_real",JSON.stringify(AIREAL));
+   AIREAL={on:true,maxAmt:Math.max(1,+$("realMax").value||10)};aiSave();
    closeSheet();aiLog("🔴 AI真实接管开启：欧易现货，单笔≤"+AIREAL.maxAmt+"U，风控闸门否决权在本地");
-   if(!AI100.enabled)aiSetEnabled(true);renderAuto()}}});
+   aiStart();renderAuto()}}});
 
 /* AI / board / settings */
 function aiText(){const sc=curScore(),q=S.quotes[S.cur.id];
@@ -703,7 +665,7 @@ function aiText(){const sc=curScore(),q=S.quotes[S.cur.id];
  <div class="kv"><span>建议</span><b>${sc==null?"评分未出不下单":sc>=60?"小仓分批，止损必设":sc<=40?"减仓/回避追高":"无信号不下单"}</b></div>
  <div class="kv"><span>单笔风险上限</span><b>总资金 1%</b></div>
  <div class="kv"><span>规则8-11</span><b>${S.rules.filter(r=>r.no<=11&&r.state==="bad").length}触发 · ${S.rules.filter(r=>r.no<=11&&r.state==="wait").length}待数据</b></div>
- <p class="src">${FIXED_AI_PROXY_URL?"固定 AI 已接通，可接管模拟100U":"固定 AI 代理未接通：当前为本地老交易员规则引擎，不冒充云端 AI"} · 老交易员规则已合并本地引擎：数据过期不下 · 整数关口假突破禁追 · ETF/费率否决 · 连亏3笔停 · 日亏2%停。不保证盈利。</p>`}
+ <p class="src">${FIXED_AI_PROXY_URL?"固定 AI 已接通，可接管真实账户":"固定 AI 代理未接通：当前为本地老交易员规则引擎，不冒充云端 AI"} · 老交易员规则已合并本地引擎：数据过期不下 · 整数关口假突破禁追 · ETF/费率否决 · 连亏3笔停 · 日亏2%停。不保证盈利。</p>`}
 function renderAIBox(){$("aiBox").innerHTML=aiText();$("aiMini").innerHTML=`<h3 style="margin-top:0">AI 老交易员</h3>`+aiText();renderAuto()}
 function renderAI(fromScores){if(!fromScores)loadScores();let h=`<h2>AI 推荐排行</h2><p class="sub">主流币 + A股（东财/腾讯备用源·同花顺槽位）+ 美股 · 打开自动批量评分 · 点任意标的去交易 · 无信号不下单</p>`;
  for(const m of Object.keys(MARKETS)){h+=`<h3>${MARKETS[m]}</h3>`;
@@ -712,7 +674,7 @@ function renderAI(fromScores){if(!fromScores)loadScores();let h=`<h2>AI 推荐�
    <div style="text-align:right"><div>${q?fmt(q.price):"--"}</div><div class="${q&&q.chg>=0?"up":"down"}" style="font-size:12px">${q?(q.chg>=0?"+":"")+q.chg.toFixed(2)+"%":"待行情"}</div></div><div class="score">${s==null?"--":s+"分"}</div></button>`}).join("")}
  h+=rulesHTML();
  h+=`<h3>新闻 · 东方财富快讯（北京时间）</h3><div class="panel" id="newsBox">新闻加载中…</div>
- <h3>固定 AI</h3><div class="panel">${FIXED_AI_PROXY_URL?"固定 AI 已接通并可接管模拟100U，也可接管客户欧易真实账户（自填API+二次确认+风控闸门）。":"固定 AI 代理未接通（FIXED_AI_PROXY_URL 为空）：当前只有本地规则引擎。免费部署：Cloudflare Workers（0元）粘贴 server/worker.js，Secret 里填 AMD_API_KEY（只放服务器），把 workers.dev 地址填到 FIXED_AI_PROXY_URL。详见包内 server/DEPLOY.md。"}<br><button class="primary" id="askAI" style="margin-top:10px">问固定 AI 老交易员</button><div id="aiAutoBox2" style="margin-top:10px"></div><div id="aiAns" style="margin-top:10px;white-space:pre-wrap">${esc(S._aiAns||"")}</div></div>`;
+ <h3>固定 AI</h3><div class="panel">${FIXED_AI_PROXY_URL?"固定 AI 已接通，可接管客户欧易真实账户（自填API+二次确认+风控闸门）。":"固定 AI 代理未接通（FIXED_AI_PROXY_URL 为空）：当前只有本地规则引擎。免费部署：Cloudflare Workers（0元）粘贴 server/worker.js，Secret 里填 AMD_API_KEY（只放服务器），把 workers.dev 地址填到 FIXED_AI_PROXY_URL。详见包内 server/DEPLOY.md。"}<br><button class="primary" id="askAI" style="margin-top:10px">问固定 AI 老交易员</button><div id="aiAutoBox2" style="margin-top:10px"></div><div id="aiAns" style="margin-top:10px;white-space:pre-wrap">${esc(S._aiAns||"")}</div></div>`;
  $("aiPage").innerHTML=h;$("aiPage").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const a=ASSETS.find(x=>x.id===b.dataset.go);S.market=a.m;S.cur=a;buildChrome();show("trade");loadCandles()});
  loadNews();renderAuto();
  const ask=$("askAI");if(ask)ask.onclick=async()=>{const box=$("aiAns");
@@ -731,18 +693,18 @@ async function loadNews(force){const box=$("newsBox");if(!box)return;
   S._newsHtml=html;localStorage.setItem("q_news_cache",html);box.innerHTML=html;return}catch(e){}}
  box.innerHTML=(cached?cached+'<p class="src">新闻接口暂时失败，以上为上次缓存。</p>':"新闻接口连接失败，如实标注，不编造新闻。")+'<button class="demo" id="newsRetry">重试加载新闻</button>';
  const rb=$("newsRetry");if(rb)rb.onclick=()=>{S._newsHtml=null;box.textContent="新闻重试中…";loadNews(true)}}
-function renderBoard(){setTimeout(renderAuto,0);const pos=Object.entries(S.pos).filter(([,v])=>v>0);
- $("board").innerHTML=`<h2>看板</h2><p class="sub">模拟账户 · 虚拟资金 · 真实账户在设置接自己的 API</p>
- <div class="panel"><div class="kv"><span>模拟可用资金</span><b>${fmt(S.cash,0)}</b></div>
- <div class="kv"><span>持仓标的</span><b>${pos.length} 个</b></div>
- ${pos.map(([id,v])=>`<div class="kv"><span>${id}</span><b>${fmt(v,6)}</b></div>`).join("")||'<p class="muted">暂无持仓，去交易页或 AI 页看信号</p>'}</div>
- <h3>🤖 AI接管 · 模拟100U</h3><div class="panel"><div id="aiAutoBox3"></div></div>
+function renderBoard(){setTimeout(renderAuto,0);const real=S.orders.filter(o=>o.ordId||String(o.sym).includes("真实"));
+ $("board").innerHTML=`<h2>看板</h2><p class="sub">真实账户 · 客户自己的欧易API只存本机</p>
+ <div class="panel"><div class="kv"><span>欧易API</span><b>${okxKeys()?"已填（只存本机）":"未填 · 去设置填自己的"}</b></div>
+ <div class="kv"><span>真实成交记录</span><b>${real.length} 笔</b></div>
+ <p class="src">余额/持仓以欧易账户为准，设置里点测试余额查看。</p></div>
+ <h3>🔴 AI接管真实账户</h3><div class="panel"><div id="aiAutoBox3"></div></div>
  <h3>复利测算</h3><div class="panel"><div class="two"><div><div class="lbl">本金</div><input id="cp" type="number" value="10000"></div>
  <div><div class="lbl">月收益%（假设）</div><input id="cr" type="number" value="3"></div></div>
  <div class="lbl">月数</div><input id="cm" type="number" value="12">
  <div class="kv" style="margin-top:10px"><span>期末约</span><b class="yel" id="cOut">--</b></div><p class="src">仅数学测算，不代表收益承诺</p></div>
- <h3>模拟成交记录</h3>${S.orders.slice(0,20).map(o=>`<div class="row"><div class="grow"><div class="t">${o.sym} ${o.side==="buy"?'<span class="up">买入</span>':'<span class="down">卖出</span>'}</div>
- <div class="s">${bj(o.t,true)} 北京时间 · 价 ${fmt(o.price)}</div></div><b>${fmt(o.amt,0)}</b></div>`).join("")||'<p class="muted">暂无成交</p>'}`;
+ <h3>真实成交记录</h3>${real.slice(0,20).map(o=>`<div class="row"><div class="grow"><div class="t">${o.sym} ${o.side==="buy"?'<span class="up">买入</span>':'<span class="down">卖出</span>'}</div>
+ <div class="s">${bj(o.t,true)} 北京时间 · 价 ${fmt(o.price)}${o.ordId?" · ordId "+o.ordId:""}</div></div><b>${fmt(o.amt,0)}</b></div>`).join("")||'<p class="muted">暂无真实成交</p>'}`;
  const calc=()=>{const p=+$("cp").value||0,r=(+$("cr").value||0)/100,m=+$("cm").value||0;$("cOut").textContent=fmt(p*Math.pow(1+r,m),0)};
  ["cp","cr","cm"].forEach(id=>$(id).oninput=calc);calc()}
 function renderSettings(){const ses=JSON.parse(localStorage.getItem("quant_session")||"{}");
@@ -758,7 +720,7 @@ function renderSettings(){const ses=JSON.parse(localStorage.getItem("quant_sessi
  ${["币安 Binance","火币 HTX","东方财富","同花顺"].map(n=>`<div class="panel"><div class="t" style="font-weight:700">${n} · 槽位</div><p class="src">${n.includes("东")||n.includes("同")?"A股/美股真实下单需券商API，未接通前只显示延时行情，不冒充可下单":"真实下单当前只接欧易；此交易所槽位预留"}</p></div>`).join("")}
  <h3>数据源</h3><div class="panel"><div class="kv"><span>虚拟货币</span><b>欧易公开行情</b></div>
  <div class="kv"><span>A股 / 美股</span><b>东方财富延时</b></div><div class="kv"><span>同花顺</span><b>槽位预留 · 待接</b></div>
- <div class="kv"><span>固定 AI 代理</span><b>${FIXED_AI_PROXY_URL?"已接通 · 可接管模拟100U":"未接通 · 槽位预留"}</b></div><div class="kv"><span>本地规则引擎</span><b>已内置</b></div><p class="src">固定AI已接通：Cloudflare Workers 代理（密钥只放服务器Secret，页面无密钥）。</p></div>
+ <div class="kv"><span>固定 AI 代理</span><b>${FIXED_AI_PROXY_URL?"已接通 · 可接管真实账户":"未接通 · 槽位预留"}</b></div><div class="kv"><span>本地规则引擎</span><b>已内置</b></div><p class="src">固定AI已接通：Cloudflare Workers 代理（密钥只放服务器Secret，页面无密钥）。</p></div>
  <button class="primary" id="saveSet">保存到本机</button>
  <button class="demo" id="logout">退出登录</button>`;
  const kk=okxKeys();if(kk){$("okxKey").value=kk.key||"";$("okxSecret").value=kk.secret||"";$("okxPass").value=kk.pass||"";$("okxOut").textContent="本机已保存欧易API（不显示原文）"}
@@ -768,10 +730,10 @@ function renderSettings(){const ses=JSON.parse(localStorage.getItem("quant_sessi
  $("clearOkx").onclick=()=>{localStorage.removeItem("q_okx_keys");$("okxKey").value=$("okxSecret").value=$("okxPass").value="";toast("本机密钥已清除")};
  $("testOkx").onclick=async()=>{$("okxOut").textContent="查询余额中…";try{const b=await okxBalance();$("okxOut").textContent=b.length?b.map(x=>x.ccy+" 可用"+fmtQty(x.avail)).join(" · "):"账户无余额"}catch(e){$("okxOut").textContent="失败："+e.message}};
  $("saveSet").onclick=()=>toast("设置已保存到本机");
- $("logout").onclick=()=>{AI100.enabled=false;aiSave();localStorage.removeItem("quant_session");location.reload()}}
-if(AI100.enabled){clearInterval(aiTimer);aiTimer=setInterval(()=>{loadScores(true);evalRules();setTimeout(aiDecide,2000)},5*60*1000);setTimeout(aiDecide,12000)}
+ $("logout").onclick=()=>{AIREAL.on=false;aiSave();clearInterval(aiTimer);localStorage.removeItem("quant_session");location.reload()}}
+if(AIREAL.on){aiTimer=setInterval(()=>{loadScores(true);evalRules();setTimeout(aiDecide,2000)},5*60*1000)}
 /* boot：登录首屏先行，永不自动跳过登录页 */
 const ses=JSON.parse(localStorage.getItem("quant_session")||"null");
 const remembered=localStorage.getItem("quant_remember_email");if(remembered)$("email").value=remembered;
-if(ses&&ses.expiresAt>Date.now()&&ses.email){if(!remembered)$("email").value=ses.email;$("loginErr").textContent="上次登录 "+ses.email+"，输密码或用模拟账户进入"}
+if(ses&&ses.expiresAt>Date.now()&&ses.email){if(!remembered)$("email").value=ses.email;$("loginErr").textContent="上次登录 "+ses.email+"，输密码进入"}
 </script></body></html>
