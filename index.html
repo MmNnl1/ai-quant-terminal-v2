@@ -74,6 +74,25 @@ tr.coin{transition:background .2s}
 input,select{transition:border-color .2s,box-shadow .2s}
 input:focus,select:focus{outline:none;border-color:#4da3ff;box-shadow:0 0 0 2px rgba(77,163,255,.2)}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#243656;border-radius:4px}::-webkit-scrollbar-track{background:transparent}
+/* 手机版单独优化：单列、不挤、按钮好点、信息不裁切（平板/电脑版保持原效果） */
+@media(max-width:767px){
+ body{font-size:15px}
+ .main{grid-template-columns:1fr;height:auto;padding:6px;gap:8px}
+ .bottom{grid-template-columns:1fr}
+ .panel{padding:10px;overflow:visible}
+ button,input,select{min-height:48px;font-size:16px}
+ .row{flex-wrap:wrap;gap:8px}
+ .row>button{flex:1 1 40%}
+ .tabs{gap:6px}
+ .tabs span{padding:10px 12px;min-height:44px;display:inline-flex;align-items:center}
+ table{font-size:14px}
+ .kv{flex-wrap:wrap;gap:4px 10px}
+ .charthead{flex-wrap:wrap}
+ #lwc,#lwc2{height:42dvh!important;min-height:280px!important}
+ .bottomnav button{min-height:56px;font-size:13px}
+ .excard{padding:10px}
+ h3{font-size:16px}
+}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 
 .viewpage{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;height:calc(100vh - 42px);overflow:auto}
@@ -496,10 +515,11 @@ async function loadBalance(){
     const det=d[0].details;acct.pos={};
     det.forEach(x=>{const tot=+(x.bal??((+x.availBal||0)+(+x.frozenBal||0)));if(tot>0)acct.pos[x.ccy]={qty:tot,avail:+x.availBal||0,frozen:+x.frozenBal||0,eqUsd:+x.eqUsd||0,avg:tickers[x.ccy]?.last||0}});
     acct.totalEq=+d[0].totalEq||0;
-    acct.bal=+(det.find(x=>x.ccy==="USDT")?.availBal||0);renderAcct();tmsg("余额已更新 "+new Date().toLocaleTimeString("zh-CN"));
+    acct.bal=+(det.find(x=>x.ccy==="USDT")?.availBal||0);acct.balLoaded=true;renderAcct();tmsg("余额已更新 "+new Date().toLocaleTimeString("zh-CN"));
   }catch(e){tmsg("查余额失败："+e.message)}
 }
 async function loadPending(){
+  if(!keys||!keys.ak){tmsg("还没填欧易密钥，不能查挂单");return}
   try{const d=await okxPrivate("GET","/api/v5/trade/orders-pending?instType=SPOT");
     const pendEl=document.getElementById("pending");
     pendEl.innerHTML=d.length?d.map(o=>`<div class="kv"><span>${escH(o.instId)} ${escH(o.side)} ${escH(o.sz)} @ ${escH(o.px)}</span><button data-cancel data-inst="${escH(o.instId)}" data-ord="${escH(o.ordId)}">撤单</button></div>`).join(""):"无挂单";
@@ -577,10 +597,12 @@ function validateAmt(side,amt,coin,opts){
   const maxAmt=+((document.getElementById("maxAmt")||{}).value);
   if(!Number.isFinite(maxAmt)||maxAmt<=0)return{ok:false,reason:"单笔上限未设置或无效，禁止下单（先在交易区填单笔上限）"};
   if(amt>maxAmt)return{ok:false,reason:"金额 "+amt+" 超过单笔上限 "+maxAmt+" USDT"};
-  if(!opts.skipBalance&&side>0&&keys&&acct.bal>0&&amt>acct.bal)return{ok:false,reason:"USDT 可用余额不足（可用 "+acct.bal.toFixed(2)+"）"};
+  if(!opts.skipBalance&&keys&&!acct.balLoaded)return{ok:false,reason:"还没查到真实余额，先点查真实余额再下单（余额未知不放行）"};
+  if(!opts.skipBalance&&side>0&&keys&&amt>acct.bal)return{ok:false,reason:"USDT 可用余额不足（可用 "+acct.bal.toFixed(2)+"）"};
   if(!opts.skipBalance&&side<0){const p=acct.pos[coin];
-    if(p&&p.qty>0){const val=p.eqUsd||p.qty*(tickers[coin]?.last||0);
-      if(val>0&&amt>val*1.001)return{ok:false,reason:"卖出金额超过 "+coin+" 持仓市值（约 "+val.toFixed(2)+" USDT）"}}}
+    if(!p||!(p.qty>0))return{ok:false,reason:"没有 "+coin+" 持仓，不能卖出"};
+    const val=p.eqUsd||p.qty*(tickers[coin]?.last||0);
+    if(val>0&&amt>val*1.001)return{ok:false,reason:"卖出金额超过 "+coin+" 持仓市值（约 "+val.toFixed(2)+" USDT）"}}
   return{ok:true,amt}}
 function acquireOrderLock(key){
   if(orderLocks.has(key))return false;
@@ -657,7 +679,7 @@ async function loadNews(){
   el.innerHTML='<span class="muted">新闻暂无（全部接口拉取失败，不编造）</span> <button onclick="loadNews()">重试</button>';
 }
 const TABS=["交易对","AI推荐","回测","策略库","风控","盘口","提醒","状态","绩效","模拟盘","复盘","余额","复利","数据源","锁定"];
-let tab="复利";
+let tab="交易对"; /* 默认页签交易对，不让新用户落在计算器 */
 let lastBacktest=null; /* 回测结果保留，定时刷新不冲掉 */
 /* ===== 模拟盘（虚拟资金，真行情） ===== */
 function getSim(){return safeParse("quant_sim",null)||{cash:10000,pos:{},trades:[]}}
@@ -693,9 +715,9 @@ function simTrade(side){
   saveSim(sim);renderTabs();
 }
 function simReset(){if(!confirm("重置模拟盘到虚拟10000U？模拟记录会清空。"))return;saveSim({cash:10000,pos:{},trades:[]});renderTabs()}
-function reviewStats(){
+function reviewStats(trades){
   const lots={},closed=[];
-  [...acct.trades].reverse().forEach(t=>{
+  [...(trades||acct.trades)].reverse().forEach(t=>{
     const qty=t.px>0?t.amt/t.px:0;if(!qty)return;
     lots[t.coin]=lots[t.coin]||[];
     if(t.side>0)lots[t.coin].push({qty,px:t.px,time:t.time});
@@ -711,7 +733,9 @@ function reviewHTML(){
   const r=reviewStats();
   const rows=acct.trades.slice(0,30).map((t,i)=>`<div class="kv"><span>${escH(t.time)} ${t.side>0?"买":"卖"} ${escH(t.coin)} ${fmt(t.amt,0)}U @ ${pxFmt(t.px)}${t.note?" · "+escH(t.note):""}</span><button onclick="addTradeNote(${i})">备注</button></div>`).join("");
   const closedRows=r.closed.slice(-10).reverse().map(x=>`<div class="kv"><span>${escH(x.coin)} 买 ${pxFmt(x.buyPx)} → 卖 ${pxFmt(x.sellPx)}</span><b class="${x.pnl>=0?"up":"dn"}">${x.pnl>=0?"+":""}${fmt(x.pnl)}U</b></div>`).join("");
+  const sim=getSim(),sr=reviewStats(sim.trades||[]);
   return `<h3>复盘（交易日志 / 胜率统计）</h3>
+  <div class="kv"><span>模拟盘已平仓 / 胜率 / 已实现</span><b>${sr.closed.length} 笔 / ${sr.closed.length?sr.winRate.toFixed(0)+"%":"暂无"} / ${sr.pnl>=0?"+":""}${fmt(sr.pnl)}U</b></div>
   <div class="kv"><span>已平仓笔数</span><b>${r.closed.length} 笔</b></div>
   <div class="kv"><span>胜率</span><b>${r.closed.length?r.winRate.toFixed(0)+"%（"+r.wins+"胜）":"暂无平仓"}</b></div>
   <div class="kv"><span>已实现盈亏（FIFO配对估算，未计手续费）</span><b class="${r.pnl>=0?"up":"dn"}">${r.pnl>=0?"+":""}${fmt(r.pnl)} USDT</b></div>
@@ -754,7 +778,7 @@ function renderTabs(){
     <div class="row"><button onclick="loadBalance()">刷新真实余额</button></div>`;
   }else if(tab==="AI推荐"){
     b.innerHTML="<h3>AI推荐排行</h3>"+COINS.map(c=>[c,scores[c]?.score]).sort((a,b)=>(b[1]||0)-(a[1]||0))
-      .map(([c,s])=>`<div class="kv"><span>${c}/USDT</span><span class="score">${s??"数据不足"}</span></div>`).join("");
+      .map(([c,s])=>`<div class="kv" style="cursor:pointer" onclick="pick('${c}')"><span>${c}/USDT（点选切换）</span><span class="score">${s??"数据不足"}</span></div>`).join("");
   }else if(tab==="回测"){
     b.innerHTML=`<h3>策略回测（真实K线·模拟撮合）</h3>
     <label>策略</label><select id="bt-strat" style="width:100%;background:#0b0e14;color:#fff;border:1px solid #2a3a55;padding:8px;border-radius:4px">
@@ -802,7 +826,7 @@ function renderTabs(){
   }else if(tab==="数据源"){
     const ds0=safeParse("quant_ds",{});const ds=(ds0&&typeof ds0==="object")?ds0:{};
     b.innerHTML=`<h3>数据源预留</h3>
-    <div class="kv"><span>东方财富 A股行情/快讯</span><b class="up">已直连</b></div><div id="ashare2" class="muted">加载中…</div>
+    <div class="kv"><span>东方财富 A股行情/快讯</span><b class="muted">直连尝试中（以下方结果为准）</b></div><div id="ashare2" class="muted">加载中…</div>
     <div class="kv"><span>同花顺</span><b class="muted">待授权未接通</b></div>
     <label>同花顺 Token（存本机）</label><input id="ds_ths" type="password" value="" placeholder="${ds.ths?"已保存，不回显（留空保持不变）":""}">
     <div class="kv"><span>Tushare</span><b class="muted">待授权未接通</b></div>
@@ -959,7 +983,7 @@ function renderCoins(){
     const ch=document.getElementById("chg");
     ch.textContent=(t.chg>=0?"+":"")+t.chg.toFixed(2)+"% 24h";
     ch.className=t.chg>=0?"up":"dn";}
-  renderSignalFlow();syncChartHead();
+  renderSignalFlow();syncChartHead();renderAI();
 }
 function renderSignalFlow(){
   const el=document.getElementById("sigtrack");if(!el)return;
@@ -1464,7 +1488,7 @@ function applyAIDecision(){
   if(!lastAIDecision||!lastAIDecision.ok)return fail(lastAIDecision?lastAIDecision.reason:"还没有老交易员决策");
   if(lastAIDecision.coin!==cur)return fail("决策是 "+lastAIDecision.coin+" 的，当前币是 "+cur+"，重新决策再带入");
   if(Date.now()-dataTs.tickers>=60000)return fail("行情数据已过期（超60秒），等刷新成功再带入");
-  const v=validateAmt(lastAIDecision.side,lastAIDecision.amt,cur);
+  const v=validateAmt(lastAIDecision.side,lastAIDecision.amt,cur,{skipBalance:true}); /* 带入只填参数，余额在真下单时再查 */
   if(!v.ok)return fail(v.reason);
   document.getElementById("amt").value=String(Math.round(lastAIDecision.amt*100)/100);
   const otype=document.getElementById("otype");
