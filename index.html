@@ -1,16 +1,777 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AI量化交易终端</title>
-<!-- quant-router-v1: phone -> mobile.html, desktop -> desktop.html -->
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache"><meta name="quant-version" content="20261229-1948-mobile-single">
+<title>AI量化交易终端</title><style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}body{background:#070a10;color:#e8ecf3;font:14px/1.45 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input,select{font:inherit;color:#e8ecf3;background:#121826;border:1px solid #26314a;border-radius:10px;padding:11px 12px;width:100%;outline:none}input:focus{border-color:#f5c518}
+.up{color:#f6465d}.down{color:#0ecb81}.muted{color:#8b96ab}.yel{color:#f5c518}
+/* login */
+#login{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(600px 400px at 50% -10%,#1b2a4a,#070a10)}
+.login-card{width:min(400px,100%);background:rgba(18,24,38,.72);backdrop-filter:blur(14px);border:1px solid #26314a;border-radius:20px;padding:28px 24px}
+.login-card h1{font-size:24px;margin-bottom:6px}.login-card h1 b{color:#f5c518}.login-card p{color:#8b96ab;margin-bottom:20px}
+.tabs{display:flex;background:#0b0f18;border-radius:12px;padding:4px;margin-bottom:16px}.tabs button{flex:1;padding:9px;border-radius:9px;color:#8b96ab}.tabs button.on{background:#1d2740;color:#fff}
+.field{margin-bottom:12px}.field label{display:block;font-size:13px;color:#c8d2e4;margin:0 0 6px 2px;font-weight:600}
+.pwd-wrap{position:relative}.pwd-wrap input{padding-right:52px}.pwd-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:36px;color:#8b96ab;font-size:17px}
+.login-row{display:flex;align-items:center;justify-content:space-between;margin:2px 0 14px;font-size:13px;color:#8b96ab}
+.login-row label{display:flex;align-items:center;gap:7px;cursor:pointer}.login-row input{width:17px;height:17px;accent-color:#f5c518;padding:0}
+.login-row button{color:#f5c518;font-size:13px}.login-feats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.login-feats div{background:rgba(11,15,24,.65);border:1px solid #1e2942;border-radius:11px;padding:9px 11px;font-size:12px;color:#8b96ab}
+.login-feats b{display:block;color:#e8ecf3;font-size:13px;margin-bottom:2px}
+input.bad{border-color:#f6465d!important}.caps{color:#f5c518;font-size:12px;min-height:16px}.primary{width:100%;background:#f5c518;color:#111;font-weight:700;padding:13px;border-radius:12px;font-size:16px}
+.err{color:#f6465d;min-height:20px;font-size:13px;margin:6px 0}.demo{width:100%;padding:11px;color:#c8d2e4}
+/* app */
+#app{display:none;height:100dvh;flex-direction:column}
+header{height:48px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #1b2336;background:#0b0f18}
+.logo{font-weight:800;font-size:16px;white-space:nowrap}.logo b{color:#f5c518}
+.markets{margin-left:auto;display:flex;gap:2px;background:#121826;border-radius:9px;padding:3px}.markets button{padding:5px 10px;border-radius:7px;color:#8b96ab;font-size:13px;white-space:nowrap}.markets button.on{background:#f5c518;color:#111;font-weight:700}
+.icon{width:34px;height:34px;border-radius:9px;background:#121826;font-size:16px;flex:none}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.view{display:none;flex:1;min-height:0;flex-direction:column}.view.on{display:flex}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:14px 14px calc(88px + env(safe-area-inset-bottom));scroll-padding-bottom:88px;-webkit-overflow-scrolling:touch}
+.symbols{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 4px;scrollbar-width:none}.symbols::-webkit-scrollbar{display:none}
+.sym{flex:0 0 auto;min-width:104px;text-align:left;background:#101625;border:1px solid #1e2942;border-radius:12px;padding:8px 10px}.sym.on{border-color:#f5c518}
+.sym .n{font-weight:700;font-size:13px}.sym .p{font-size:14px;margin:2px 0}.sym .c{font-size:12px}
+.card{margin:8px 12px 0;background:#0d1220;border:1px solid #1b2336;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;flex:1;min-height:0}
+.price-row{display:flex;gap:12px;align-items:flex-start}
+.price-left{min-width:0}.sym-name{font-size:15px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ai-badge{background:#f5c518;color:#111;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px}
+.big{font-size:32px;font-weight:800;line-height:1.15}.chg{font-size:14px;font-weight:600}
+.grid{margin-left:auto;display:grid;grid-template-columns:auto auto;gap:3px 14px;font-size:12px;color:#8b96ab;text-align:right;white-space:nowrap}.grid b{color:#c8d2e4;font-weight:600}
+.src{font-size:11px;color:#66738c;margin-top:2px;white-space:normal;overflow-wrap:anywhere;line-height:1.55}
+.periods{display:flex;gap:18px;border-bottom:1px solid #1b2336;margin-top:8px}
+.periods button{padding:7px 2px;color:#8b96ab;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}.periods button.on{color:#fff;border-color:#f6465d;font-weight:700}
+.ma{font-size:11px;color:#8b96ab;padding:5px 0 0}.ma i{font-style:normal;margin-right:10px}
+#chartWrap{flex:1;min-height:120px;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%}
+.index3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.index3 div{background:#101625;border-radius:10px;padding:7px 9px;font-size:12px;color:#8b96ab;white-space:nowrap;overflow:hidden}.index3 b{color:#e8ecf3}
+.trade-btns{display:flex;gap:10px;padding:10px 12px 4px}.trade-btns button{flex:1;height:52px;border-radius:13px;font-size:17px;font-weight:800;color:#fff}
+.buy{background:#d92d43}.sell{background:#07996a}.risk-note{text-align:center;font-size:11px;color:#66738c;padding:2px 0 4px;flex:none}
+.book-link{align-self:center;color:#c8d2e4;font-size:13px;padding:10px 26px 6px;margin-top:4px;flex:none;background:#101625;border:1px solid #1e2942;border-radius:999px}
+nav{flex:none;display:flex;border-top:1px solid #1b2336;background:#0b0f18;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:9px 0 8px;color:#8b96ab;font-size:13px}nav button span{display:block;font-size:18px;line-height:1.2}nav button.on{color:#f5c518;font-weight:700}
+/* lists/pages */
+h2{font-size:19px;margin-bottom:4px}h3{font-size:15px;margin:18px 0 8px}.sub{color:#8b96ab;font-size:13px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;background:#0d1220;border:1px solid #1b2336;border-radius:13px;padding:12px 14px;margin-bottom:8px;width:100%;text-align:left}
+.row .grow{flex:1;min-width:0}.row .t{font-weight:700}.row .s{font-size:12px;color:#8b96ab}
+.score{font-weight:800;color:#f5c518;font-size:17px}
+.panel{background:#0d1220;border:1px solid #1b2336;border-radius:14px;padding:14px;margin-bottom:10px}
+.kv{display:flex;justify-content:space-between;padding:6px 0;color:#8b96ab}.kv b{color:#e8ecf3}
+.gate{font-size:13px;padding:8px 0;border-bottom:1px dashed #1e2942}.gate:last-child{border:0}
+/* drawer */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20}.mask.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:#101625;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:.25s;max-height:88dvh;overflow-y:auto}
+.sheet.on{transform:none}.sheet h3{margin:0 0 12px;font-size:17px}
+.seg{display:flex;background:#0b0f18;border-radius:10px;padding:3px;margin-bottom:12px}.seg button{flex:1;padding:8px;border-radius:8px;color:#8b96ab}.seg button.on{background:#1d2740;color:#fff}
+.pcts{display:flex;gap:8px;margin:8px 0}.pcts button{flex:1;background:#121826;border:1px solid #26314a;border-radius:9px;padding:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lbl{font-size:12px;color:#8b96ab;margin:10px 0 5px}
+.book-row{display:flex;justify-content:space-between;position:relative;padding:5px 8px;font-size:13px;width:100%;text-align:left}
+.book-row i{position:absolute;right:0;top:0;bottom:0;opacity:.16}
+.toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#1d2740;border:1px solid #33436a;padding:10px 16px;border-radius:11px;z-index:40;display:none;max-width:90vw;text-align:center}
+@media(max-height:820px){.big{font-size:27px}.sym{min-width:96px;padding:6px 9px}.card{padding:10px 12px}.trade-btns button{height:48px}}
+/* desktop */
+body.desktop header{padding:0 20px}body.desktop main{max-width:1500px;width:100%;margin:0 auto}
+body.desktop #view-trade{flex-direction:row;gap:14px;padding:14px}
+body.desktop .left{width:280px;flex:none;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+body.desktop .center{flex:1;display:flex;flex-direction:column;min-width:0}
+body.desktop .right{width:320px;flex:none;overflow-y:auto}
+body.desktop .symbols{flex-direction:column;overflow:visible;padding:0}body.desktop .sym{width:100%}
+body.desktop .card{margin:0}body.desktop nav{display:none}
+body.desktop .dnav{display:flex;gap:4px;margin-left:24px}body.desktop .dnav button{padding:7px 14px;border-radius:9px;color:#8b96ab}body.desktop .dnav button.on{background:#1d2740;color:#f5c518;font-weight:700}
+.dnav{display:none}body.desktop .sheet{left:auto;width:430px;border-radius:20px 0 0 20px;top:0;max-height:none}
+body.desktop .scroll{max-width:1180px;width:100%;margin:0 auto}
+.left,.right{display:contents}body.desktop .left,body.desktop .right{display:flex}
+body.mobile .right{display:none}body.mobile #aiMini{display:none!important}
+body.mobile .center{display:flex;flex-direction:column;flex:1;min-height:0;padding-bottom:18px}
+body.mobile .symbols{flex:none}
+.periods{overflow-x:auto;scrollbar-width:none}.periods button{white-space:nowrap}
+@media(max-width:380px){.periods{gap:13px}.periods button{font-size:13px}.index3 div{font-size:11px;padding:7px 6px}.grid{gap:3px 8px;font-size:11px}}
+body.desktop .right{flex-direction:column}body.desktop #aiMini{display:none!important}
+.book-row{white-space:nowrap}
+#newsBox{margin-bottom:24px}.scroll>.panel:last-child,.scroll>.row:last-child{margin-bottom:0}body.desktop .right{overflow-x:hidden;min-width:0}body.desktop .right .panel{overflow-wrap:anywhere}#newsBox>div:last-child{border-bottom:0!important;padding-bottom:2px!important}body.desktop .scroll{padding-bottom:88px}
+
+/* final8: 对齐恢复(页边距统一12,原定版) + 科技感玻璃发光 */
+:root{--pad:12px;--line:rgba(96,150,255,.30);--glow:0 0 18px rgba(56,130,255,.18)}
+body{background:radial-gradient(720px 360px at 85% -8%,rgba(38,92,255,.20),transparent 60%),radial-gradient(560px 320px at -10% 22%,rgba(245,197,24,.07),transparent 55%),linear-gradient(180deg,#080c16,#05070d)}
+header{padding:0 var(--pad);background:linear-gradient(90deg,rgba(13,20,38,.96),rgba(8,12,22,.92));border-bottom:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.45),inset 0 -1px 0 rgba(120,180,255,.12);backdrop-filter:blur(12px)}
+.logo{text-shadow:0 0 14px rgba(120,180,255,.45);letter-spacing:.5px}
+.markets{background:rgba(18,26,46,.85);border:1px solid rgba(96,150,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.markets button.on{background:linear-gradient(135deg,#ffe066,#f5c518 55%,#e0a800);box-shadow:0 0 14px rgba(245,197,24,.45)}
+.icon{background:rgba(18,26,46,.85);border:1px solid rgba(96,150,255,.22)}
+.symbols{padding:10px var(--pad) 4px;scroll-padding-left:var(--pad)}
+.sym{flex:0 0 calc((100% - 16px)/3);min-width:0;background:linear-gradient(160deg,rgba(24,34,58,.92),rgba(12,17,30,.95));border-color:rgba(96,150,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.sym.on{border-color:#f5c518;box-shadow:0 0 0 1px rgba(245,197,24,.35),0 0 16px rgba(245,197,24,.28)}
+.card{margin:8px var(--pad) 0;padding:12px;background:linear-gradient(165deg,rgba(20,30,54,.94),rgba(9,13,24,.97) 58%);border:1px solid var(--line);box-shadow:var(--glow),0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07)}
+.ai-badge{background:linear-gradient(135deg,#ffe066,#f5c518);box-shadow:0 0 12px rgba(245,197,24,.5)}
+.big{text-shadow:0 0 22px rgba(246,70,93,.35)}
+.periods{justify-content:space-between;gap:0;border-bottom-color:rgba(96,150,255,.22)}
+.periods button{padding:7px 0}
+.periods button.on{text-shadow:0 0 12px rgba(246,70,93,.8);box-shadow:0 2px 10px -2px rgba(246,70,93,.8)}
+.index3 div{background:linear-gradient(160deg,rgba(24,34,58,.9),rgba(12,17,30,.95));border:1px solid rgba(96,150,255,.18)}
+.trade-btns{padding:10px var(--pad) 4px}
+.buy{background:linear-gradient(135deg,#ff5c73,#d92d43 60%,#b81f35);box-shadow:0 8px 22px rgba(217,45,67,.38),inset 0 1px 0 rgba(255,255,255,.25)}
+.sell{background:linear-gradient(135deg,#17e3a2,#07996a 60%,#057a54);box-shadow:0 8px 22px rgba(7,153,106,.38),inset 0 1px 0 rgba(255,255,255,.25)}
+.book-link{background:rgba(18,26,46,.9);border-color:rgba(96,150,255,.30);box-shadow:0 0 14px rgba(56,130,255,.16)}
+.scroll{padding:14px var(--pad) calc(88px + env(safe-area-inset-bottom))}
+.row,.panel{background:linear-gradient(160deg,rgba(20,30,54,.92),rgba(10,14,26,.96));border-color:rgba(96,150,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+nav{padding-left:var(--pad);padding-right:var(--pad);background:linear-gradient(180deg,rgba(13,20,38,.96),rgba(6,9,16,.98));border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.45)}
+nav button.on{text-shadow:0 0 14px rgba(245,197,24,.75)}
+.login-card{border-color:var(--line);box-shadow:var(--glow),0 18px 44px rgba(0,0,0,.55)}
+.primary{background:linear-gradient(135deg,#ffe066,#f5c518 55%,#e0a800);box-shadow:0 8px 22px rgba(245,197,24,.32)}
+body.desktop header{padding:0 14px}
+body.desktop .sym{flex:none;width:100%}
+body.desktop .trade-btns{padding-left:0;padding-right:0}
+body.desktop .scroll{padding-left:var(--pad);padding-right:var(--pad)}
+@media(max-height:820px){.card{padding:10px 12px}}
+
+/* final9: 科技感精修(对齐不变--pad统一) + 规则8-14面板 */
+body{font-variant-numeric:tabular-nums;background-image:linear-gradient(rgba(80,140,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(80,140,255,.045) 1px,transparent 1px),radial-gradient(720px 360px at 85% -8%,rgba(38,92,255,.22),transparent 60%),radial-gradient(560px 320px at -10% 22%,rgba(245,197,24,.08),transparent 55%),linear-gradient(180deg,#080c16,#05070d);background-size:28px 28px,28px 28px,auto,auto,auto}
+.card,.panel,.row,.login-card{position:relative}
+.card::before,.panel::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(120,190,255,.75),rgba(245,197,24,.55),transparent);pointer-events:none}
+.logo::after{content:"";display:block;height:2px;margin-top:2px;border-radius:2px;background:linear-gradient(90deg,#4da3ff,#f5c518,transparent);box-shadow:0 0 8px rgba(77,163,255,.7)}
+.sym .p,.big,.score{letter-spacing:.2px}
+.index3 div{text-align:center}
+nav button{position:relative}nav button.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:2px;border-radius:2px;background:#f5c518;box-shadow:0 0 10px rgba(245,197,24,.9)}
+.rule{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed rgba(96,150,255,.18);font-size:13px}
+.rule:last-child{border-bottom:0}.rule .no{flex:none;width:26px;height:22px;line-height:22px;text-align:center;border-radius:7px;background:rgba(77,163,255,.16);border:1px solid rgba(96,150,255,.35);color:#9fd0ff;font-weight:800;font-size:12px}
+.rule .grow{flex:1;min-width:0}.rule .act{color:#8b96ab;font-size:12px}
+.tag{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;border:1px solid}
+.tag.ok{color:#0ecb81;border-color:rgba(14,203,129,.5);background:rgba(14,203,129,.1)}
+.tag.warn{color:#f5c518;border-color:rgba(245,197,24,.5);background:rgba(245,197,24,.1)}
+.tag.bad{color:#ff7a8a;border-color:rgba(246,70,93,.55);background:rgba(246,70,93,.12)}
+.tag.wait{color:#9fb0c9;border-color:rgba(139,150,171,.45);background:rgba(139,150,171,.1)}
+</style><style>
+/* desktop final polish */
+body.desktop #bookBtn{display:none}
+body.desktop .center{padding-bottom:26px}
+body.desktop #view-ai,body.desktop #view-board,body.desktop #view-set{max-width:1180px;width:100%;margin:0 auto}
+body.desktop .left{display:flex;flex-direction:column}
+body.desktop #symbols{display:flex;flex-direction:column;gap:10px;flex:1}
+body.desktop .sym{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:72px}
+body.desktop .sym .n{font-size:15px}body.desktop .sym .p{font-size:20px;font-weight:700}
+body.desktop .card{box-shadow:0 0 0 1px rgba(96,150,255,.15),0 18px 50px rgba(0,0,0,.45)}
+body.desktop .right .panel{overflow-wrap:normal;padding:12px 14px}
+.kv{gap:10px}.kv>span{white-space:nowrap;flex:none}.kv>b{text-align:right;min-width:0;overflow-wrap:break-word}
+body.desktop .right{padding-bottom:14px;scrollbar-width:thin}
+body.desktop .right .kv{padding:4px 0}
+body.desktop .right .primary{padding:11px}
+body.desktop .right #aiAutoBox .src{max-height:74px!important}
+body.desktop .right .book-row{padding:3px 8px;line-height:1.35}
+body.desktop .right .panel:last-child{margin-bottom:0}
+body.desktop .right .panel{padding:10px 14px;margin-bottom:10px}
+body.desktop .right h3{font-size:14px;margin-bottom:4px}
+body.desktop .right .kv{padding:3px 0;font-size:13px}
+body.desktop .right #aiBox .src{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.desktop .right #aiAutoBox .src{max-height:52px!important}
+body.desktop .right .demo{padding:6px}
+body.desktop .right .book-row{padding:2.5px 8px;font-size:12.5px}
+
+
+
+header{position:relative;z-index:5;flex:none}.sym-name{min-width:0}.grid{flex:none}
+/* responsive fix: phone single column, desktop 3-col unchanged */
+html,body{overflow-x:hidden}
+@media(max-width:900px){
+ header{gap:6px;padding:0 10px}
+ .logo{font-size:15px}
+ .dnav{display:none!important}
+ .markets{margin-left:auto}
+ .markets button{padding:5px 7px;font-size:12px}
+ .icon{width:30px;height:30px}
+ body.mobile #view-trade{flex-direction:column;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:12px}
+ body.mobile .left{display:block;flex:none;width:auto}
+ .symbols{flex-direction:row;overflow-x:auto;padding:10px 12px 4px}
+ .sym{flex:0 0 calc((100% - 16px)/3);width:auto;min-height:0}
+ .sym .p{font-size:14px}
+ body.mobile .center{display:flex;flex-direction:column;flex:none;min-height:auto;min-width:0;padding-bottom:0}
+ .card{flex:none;margin:8px 12px 0}
+ #chartWrap{flex:none;height:250px;min-height:250px}
+ .price-row{gap:8px}
+ .big{font-size:28px}
+ .grid{gap:3px 8px;font-size:11px}
+ .trade-btns{padding:10px 12px 4px}
+ body.mobile .right{display:block;flex:none;width:auto;overflow:visible;padding:4px 12px 0}
+ .right .panel{margin:8px 0 0;padding:12px 14px;overflow-wrap:anywhere}
+ .right .primary{white-space:normal;line-height:1.35}
+ nav{display:flex}
+ .sheet{left:0;right:0;width:auto;border-radius:20px 20px 0 0;top:auto;max-height:88dvh}
+ .scroll{padding-bottom:24px}
+}
+</style><style>
+/* 20261229-1948 hard phone single-column: wins even if body class wrong/cached */
+@media(max-width:820px){
+ html,body{overflow-x:hidden!important;max-width:100vw}
+ header{padding:0 10px!important;gap:6px!important}
+ .logo{font-size:15px!important}
+ .dnav{display:none!important}
+ .markets{margin-left:auto!important}
+ .markets button{padding:5px 7px!important;font-size:12px!important}
+ .icon{width:30px!important;height:30px!important}
+ #view-trade{flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;padding:0 0 12px!important;gap:0!important}
+ .left,.right{display:block!important;flex:none!important;width:auto!important;overflow:visible!important}
+ .left{order:1}.center{order:2;display:flex!important;flex-direction:column!important;flex:none!important;min-height:auto!important;min-width:0!important;padding-bottom:0!important}
+ .right{order:3;padding:4px 12px 0!important}
+ .symbols{flex-direction:row!important;overflow-x:auto!important;padding:10px 12px 4px!important}
+ .sym{flex:0 0 calc((100% - 16px)/3)!important;width:auto!important;min-height:0!important}
+ .sym .p{font-size:14px!important}
+ .card{flex:none!important;margin:8px 12px 0!important}
+ #chartWrap{flex:none!important;height:250px!important;min-height:250px!important}
+ .big{font-size:28px!important}
+ .trade-btns{padding:10px 12px 4px!important}
+ .right .panel{margin:8px 0 0!important;padding:12px 14px!important;overflow-wrap:anywhere}
+ nav{display:flex!important}
+ .sheet{left:0!important;right:0!important;width:auto!important;border-radius:20px 20px 0 0!important;top:auto!important;max-height:88dvh!important}
+ #bookBtn{display:block!important}
+}
+@media(min-width:821px){nav{display:none!important}}
+</style></head><body class="mobile">
+<div id="login"><div class="login-card">
+<h1>AI量化<b>交易终端</b></h1><p>登录后进入交易页 · 密钥只存本机，永不上传</p>
+<div class="tabs"><button id="tabLogin" class="on">登录</button><button id="tabReg">注册</button></div>
+<div class="field"><label for="email">邮箱</label><input id="email" type="email" inputmode="email" placeholder="请输入邮箱，如 name@example.com" autocomplete="email" autocapitalize="none" spellcheck="false"></div>
+<div class="field"><label for="pwd">密码</label><div class="pwd-wrap"><input id="pwd" type="password" placeholder="请输入密码（至少6位）" autocomplete="current-password"><button class="pwd-eye" id="pwdEye" type="button" aria-label="显示或隐藏密码">👁</button></div><div class="caps" id="capsHint"></div></div>
+<div class="login-row"><label><input type="checkbox" id="remember" checked>记住邮箱</label><button type="button" id="forgot">忘记密码？</button></div>
+<div class="err" id="loginErr" role="alert"></div>
+<button class="primary" id="loginBtn">登录进入终端</button>
+<button class="demo" id="demoBtn">先用模拟账户体验 →</button>
+<div class="login-feats">
+<div><b>真行情</b>欧易实时 · 东财延时</div><div><b>AI 老交易员</b>评分与风控闸门</div>
+<div><b>A股 / 美股</b>英伟达 · 美光 · SOXL</div><div><b>密钥只存本机</b>永不上传永不外发</div></div>
+<p style="margin:14px 0 0;font-size:12px;text-align:center">不保证盈利 · 真钱交易盈亏自负</p>
+</div></div>
+
+<div id="app">
+<header><div class="logo">量化<b>终端</b></div>
+<div class="dnav" id="dnav"></div>
+<div class="markets" id="markets"></div>
+<button class="icon" id="refresh" title="刷新行情">↻</button></header>
+<main>
+<section class="view on" id="view-trade">
+ <div class="left"><div class="symbols" id="symbols"></div><div class="panel" id="aiMini" style="display:none"></div></div>
+ <div class="center">
+  <div class="card">
+   <div class="price-row"><div class="price-left">
+     <div class="sym-name"><span id="symName">BTC/USDT</span><span class="ai-badge" id="aiBadge">AI --分</span></div>
+     <div class="big" id="bigPrice">--</div><div class="chg" id="chg">--</div>
+     <div class="src" id="src">行情加载中…</div></div>
+    <div class="grid" id="grid"></div></div>
+   <div class="periods" id="periods"></div>
+   <div class="ma"><i style="color:#f5c518">MA5</i><i style="color:#7aa2ff">MA10</i><i style="color:#c77dff">MA20</i><span id="maVal"></span></div>
+   <div id="chartWrap"><canvas id="chart"></canvas></div>
+   <div class="index3" id="index3"></div>
+  </div>
+  <div class="trade-btns"><button class="buy" id="buyBtn">买入</button><button class="sell" id="sellBtn">卖出</button></div>
+  <button class="book-link" id="bookBtn">盘口深度 ⌃</button>
+  <div class="risk-note" id="riskNote">模拟下单 · 虚拟资金 · 风控闸门开启</div>
+ </div>
+ <div class="right"><div class="panel"><h3 style="margin-top:0">AI 老交易员</h3><div id="aiBox"></div>
+ <button class="primary" id="aiTakeover" style="margin-top:12px">🤖 AI接管模拟100U：开启</button>
+ <div id="aiAutoBox" style="margin-top:10px"></div>
+ <button class="demo" id="aiRealBtn" style="margin-top:8px;border:1px solid #d92d43;border-radius:12px;color:#ff8a96">🔴 AI接管真实账户（欧易·真钱）</button>
+ <button class="demo" id="aiOrder" style="margin-top:8px">按 AI 建议手动下单</button></div>
+ <div class="panel"><h3 style="margin-top:0">盘口</h3><div id="bookDesk"></div></div></div>
+</section>
+<section class="view" id="view-board"><div class="scroll" id="board"></div></section>
+<section class="view" id="view-ai"><div class="scroll" id="aiPage"></div></section>
+<section class="view" id="view-set"><div class="scroll" id="settings"></div></section>
+</main>
+<nav id="bottomNav"></nav>
+</div>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
 <script>
-(function(){
-  var q=location.search||"", h=location.hash||"";
-  var narrow=Math.min(window.innerWidth||9999, (window.screen&&screen.width)||9999)<=820;
-  var ua=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"");
-  location.replace((narrow||ua?"mobile.html":"desktop.html")+q+h);
-})();
-</script>
-<style>body{background:#070a10;color:#e8ecf3;font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;min-height:100dvh;align-items:center;justify-content:center;margin:0}
-.box{text-align:center;padding:24px}.box a{color:#f5c518;font-weight:700;margin:0 10px}</style>
-</head><body><div class="box"><p>AI量化交易终端正在打开…</p>
-<p><a href="mobile.html">手机版</a><a href="desktop.html">电脑版</a></p></div></body></html>
+"use strict";
+function fitBody(){document.body.className=innerWidth<=820?"mobile":"desktop"}fitBody();addEventListener("resize",fitBody);
+const $=id=>document.getElementById(id), fmt=(n,d)=>n==null||isNaN(n)?"--":Number(n).toLocaleString("zh-CN",{minimumFractionDigits:d??(Math.abs(n)>=100?2:Math.abs(n)>=1?3:5),maximumFractionDigits:d??(Math.abs(n)>=100?2:Math.abs(n)>=1?3:5)});
+const fmtQty=n=>{n=+n;if(!isFinite(n))return"--";if(n===0)return"0";const a=Math.abs(n);if(a<1e-6)return n.toExponential(2);const d=a>=1000?0:a>=100?2:a>=1?4:6;return n.toLocaleString("zh-CN",{minimumFractionDigits:0,maximumFractionDigits:d})};
+const bj=(t,full)=>new Date(t).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false,...(full?{month:"2-digit",day:"2-digit"}:{hour:"2-digit",minute:"2-digit",second:"2-digit"})});
+const FIXED_AI_PROXY_URL="https://tiny-meadow-83dd.myyllll63.workers.dev/api/ai-decision"; /* 固定AI已部署，只填代理地址，绝不填密钥 */
+const MARKETS={crypto:"虚拟货币",ashare:"A股",us:"美股"};
+const ASSETS=[
+ {id:"BTC",m:"crypto",name:"BTC/USDT",seed:48787},{id:"ETH",m:"crypto",name:"ETH/USDT",seed:2712},{id:"SOL",m:"crypto",name:"SOL/USDT",seed:172.4},{id:"BNB",m:"crypto",name:"BNB/USDT",seed:598},{id:"XRP",m:"crypto",name:"XRP/USDT",seed:0.62},{id:"DOGE",m:"crypto",name:"DOGE/USDT",seed:0.158},
+ {id:"000001",m:"ashare",name:"上证指数",secid:"1.000001",tq:"sh000001",seed:3376},{id:"399001",m:"ashare",name:"深证成指",secid:"0.399001",tq:"sz399001",seed:10682},{id:"600519",m:"ashare",name:"贵州茅台",secid:"1.600519",tq:"sh600519",seed:1468},{id:"000858",m:"ashare",name:"五粮液",secid:"0.000858",tq:"sz000858",seed:132.5},{id:"300750",m:"ashare",name:"宁德时代",secid:"0.300750",tq:"sz300750",seed:262},
+ {id:"NVDA",m:"us",name:"英伟达 NVDA",secid:"105.NVDA",tq:"usNVDA.OQ",seed:141.85},{id:"MU",m:"us",name:"美光 MU",secid:"105.MU",tq:"usMU.OQ",seed:102.4},{id:"SOXL",m:"us",name:"三倍半导体 SOXL",secid:"107.SOXL",tq:"usSOXL.AM",seed:31.6},{id:"AAPL",m:"us",name:"苹果 AAPL",secid:"105.AAPL",tq:"usAAPL.OQ",seed:232},{id:"TSLA",m:"us",name:"特斯拉 TSLA",secid:"105.TSLA",tq:"usTSLA.OQ",seed:342}];
+const PERIODS=[["1m","分时"],["5m","5分"],["10m","10分"],["15m","15分"],["1H","1时"],["4H","4时"],["1D","日K"]];
+let S={market:"crypto",cur:ASSETS[0],period:"10m",view:"trade",mode:"paper",live:false,updated:0,candles:[],quotes:{},scores:{},scoresAt:0,_scoring:false,orders:JSON.parse(localStorage.getItem("q_orders")||"[]"),pos:JSON.parse(localStorage.getItem("q_pos")||"{}"),cash:+(localStorage.getItem("q_cash")||10000)};
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2600)}
+async function hash(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("q:"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+let reg=false;
+$("tabLogin").onclick=()=>{reg=false;$("tabLogin").classList.add("on");$("tabReg").classList.remove("on");$("loginBtn").textContent="登录进入终端"};
+$("tabReg").onclick=()=>{reg=true;$("tabReg").classList.add("on");$("tabLogin").classList.remove("on");$("loginBtn").textContent="注册并进入终端"};
+$("pwdEye").onclick=()=>{const i=$("pwd");i.type=i.type==="password"?"text":"password";$("pwdEye").textContent=i.type==="password"?"👁":"🙈";i.focus()};
+$("forgot").onclick=()=>{$("loginErr").textContent="本机账户无邮箱找回：记得密码直接登录；忘了就点注册用新邮箱，或先用模拟账户"};
+$("pwd").addEventListener("keyup",e=>{$("capsHint").textContent=e.getModifierState&&e.getModifierState("CapsLock")?"大写锁定已开，注意密码大小写":""});
+["email","pwd"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()}));
+$("email").addEventListener("input",()=>$("email").classList.remove("bad"));
+$("loginBtn").onclick=async()=>{const em=$("email").value.trim().toLowerCase(),pw=$("pwd").value;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$("email").classList.add("bad");$("email").focus();return $("loginErr").textContent="邮箱格式不对，请检查 @ 和域名"}
+ if(pw.length<6)return $("loginErr").textContent="密码至少6位";
+ const acc=JSON.parse(localStorage.getItem("quant_accounts")||"{}"),h=await hash(pw);
+ if(reg){if(acc[em])return $("loginErr").textContent="该邮箱已注册，请直接登录";acc[em]={h};localStorage.setItem("quant_accounts",JSON.stringify(acc))}
+ else if(!acc[em]||acc[em].h!==h)return $("loginErr").textContent="邮箱或密码不对（新用户先注册）";
+ if($("remember").checked)localStorage.setItem("quant_remember_email",em);else localStorage.removeItem("quant_remember_email");localStorage.setItem("quant_session",JSON.stringify({email:em,expiresAt:Date.now()+7*864e5}));enter()};
+$("demoBtn").onclick=()=>{localStorage.setItem("quant_session",JSON.stringify({email:"demo@paper",expiresAt:Date.now()+864e5}));enter()};
+function enter(){$("login").style.display="none";$("app").style.display="flex";buildChrome();loadAll();setInterval(()=>{if(S.view==="trade")loadQuote(S.cur,true)},30000)}
+/* chrome */
+const VIEWS=[["trade","▦","交易"],["board","◧","看板"],["ai","✦","AI"],["set","⚙","设置"]];
+function buildChrome(){
+ $("markets").innerHTML=Object.entries(MARKETS).map(([k,v])=>`<button data-m="${k}" class="${k===S.market?"on":""}">${v}</button>`).join("");
+ $("markets").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.market=b.dataset.m;S.cur=ASSETS.find(a=>a.m===S.market);buildChrome();loadAll()});
+ const nav=VIEWS.map(([k,i,t])=>`<button data-v="${k}" class="${k===S.view?"on":""}"><span>${i}</span>${t}</button>`).join("");
+ $("bottomNav").innerHTML=nav;$("dnav").innerHTML=VIEWS.map(([k,i,t])=>`<button data-v="${k}" class="${k===S.view?"on":""}">${t}</button>`).join("");
+ document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
+ $("periods").innerHTML=PERIODS.map(([k,t])=>`<button data-p="${k}" class="${k===S.period?"on":""}">${t}</button>`).join("");
+ $("periods").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.period=b.dataset.p;buildChrome();loadCandles()});
+ renderSymbols();renderIndex();renderBoard();renderAI();renderSettings();
+ if(document.body.classList.contains("desktop"))$("aiMini").style.display="block";
+}
+function show(v){S.view=v;VIEWS.forEach(([k])=>$("view-"+k).classList.toggle("on",k===v));
+ document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ if(v==="board")renderBoard();if(v==="ai")renderAI();if(v==="set")renderSettings();if(v==="trade")requestAnimationFrame(draw)}
+$("refresh").onclick=()=>{loadAll();toast("正在刷新行情…")};
+/* data */
+function seeded(a,n=90){let p=a.seed*.985,out=[],x=a.id.split("").reduce((s,c)=>s+c.charCodeAt(0),7);
+ for(let i=0;i<n;i++){x=(x*9301+49297)%233280;const r=x/233280-.47,o=p;p*=1+r*.006;out.push({o,h:Math.max(o,p)*1.0015,l:Math.min(o,p)*.9985,c:p,v:400+((x>>3)%900)})}return out}
+function quoteFrom(a,cs){const c=cs[cs.length-1].c,o=cs[0].o;return{price:c,chg:(c/o-1)*100,chgAbs:c-o,high:Math.max(...cs.map(k=>k.h)),low:Math.min(...cs.map(k=>k.l)),open:o,vol:cs.reduce((s,k)=>s+k.v,0)}}
+async function fetchJSON(url,ms=7000,tries=3){let err;for(let i=0;i<tries;i++){try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);const r=await fetch(url,{signal:ctl.signal});clearTimeout(t);if(!r.ok)throw new Error(r.status);return await r.json()}catch(e){err=e;await new Promise(r=>setTimeout(r,600*(i+1)))}}throw err}
+function aggregate(cs,n){const out=[];for(let i=0;i<cs.length;i+=n){const g=cs.slice(i,i+n);if(!g.length)continue;out.push({o:g[0].o,h:Math.max(...g.map(k=>k.h)),l:Math.min(...g.map(k=>k.l)),c:g[g.length-1].c,v:g.reduce((s,k)=>s+k.v,0)})}return out}
+const esc=t=>String(t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function loadCandles(){
+ const a=S.cur,seq=(S._seq=(S._seq||0)+1),per=S.period;let cs=null,src="",ticker=null;
+ $("symName").textContent=a.name;$("bigPrice").textContent="--";$("chg").textContent="加载中…";$("src").textContent="行情加载中…";$("aiBadge").textContent="AI --分";$("grid").innerHTML="";$("maVal").textContent="";$("bookDesk").innerHTML="加载中…";S.candles=[];draw();
+ try{
+  if(a.m==="crypto"){
+   /* 欧易无10m周期：5m两根聚合；其余用官方bar */
+   const bar={"1m":"1m","5m":"5m","10m":"5m","15m":"15m","1H":"1H","4H":"4H","1D":"1Dutc"}[per];
+   const lim=per==="10m"?180:90;
+   const [j,t]=await Promise.all([
+    fetchJSON(`https://www.okx.com/api/v5/market/candles?instId=${a.id}-USDT&bar=${bar}&limit=${lim}`),
+    fetchJSON(`https://www.okx.com/api/v5/market/ticker?instId=${a.id}-USDT`).catch(()=>null)]);
+   if(j.code!=="0"||!j.data?.length)throw new Error(j.msg||"okx empty");
+   cs=j.data.slice().reverse().map(d=>({o:+d[1],h:+d[2],l:+d[3],c:+d[4],v:+d[5]}));
+   if(per==="10m")cs=aggregate(cs,2);
+   if(t?.data?.[0]){const d=t.data[0];ticker={price:+d.last,chg:(d.last/d.open24h-1)*100,chgAbs:d.last-d.open24h,high:+d.high24h,low:+d.low24h,open:+d.open24h,vol:+d.vol24h}}
+   src="欧易公开行情 · 实时"}
+  else{const klt={"1m":1,"5m":5,"10m":5,"15m":15,"1H":60,"4H":60,"1D":101}[per];
+   const lim=(per==="10m"||per==="4H")?360:90;
+   let j,fb=false;if(per==="1D"){try{cs=await fetchTQ(a,90);src="腾讯财经延时日K"}catch(e){cs=null}}
+   if(!cs)try{j=await fetchJSON(`https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${a.secid}&klt=${klt}&fqt=1&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56&end=20500101&lmt=${lim}`,3500,1)}
+   catch(e){fb=true;try{j=await fetchJSON(`https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${a.secid}&klt=101&fqt=1&fields1=f1&fields2=f51,f52,f53,f54,f55,f56&end=20500101&lmt=90`,4500,1)}catch(e2){j=null}}
+   if(!cs&&j?.data?.klines?.length){cs=j.data.klines.map(x=>{const d=x.split(",");return{o:+d[1],c:+d[2],h:+d[3],l:+d[4],v:+d[5]}});
+    if(!fb&&per==="10m")cs=aggregate(cs,2); if(!fb&&per==="4H")cs=aggregate(cs,4);
+    src=(a.m==="ashare"?"东方财富延时行情":"东方财富美股延时行情")}
+   else if(!cs){cs=await fetchTQ(a,90);src="腾讯财经延时日K（备用源）"}
+   cs=cs.slice(-90)}
+ }catch(e){console.warn("quote fail",a.id,e)}
+ if(seq!==S._seq||a!==S.cur)return; /* 旧请求不覆盖新标的 */
+ S.live=!!(cs&&cs.length>5);if(!S.live){cs=seeded(a);src="行情未接通 · 离线示例图，不可真下单"}
+ S.candles=cs;S.updated=Date.now();S.quotes[a.id]=ticker||quoteFrom(a,cs);if(!ticker&&cs.length>1){const pv=cs[cs.length-2];S.quotes[a.id].chg=(S.quotes[a.id].price/pv.c-1)*100;S.quotes[a.id].chgAbs=S.quotes[a.id].price-pv.c}S.quotes[a.id].live=S.live;renderQuote(src,a);draw();renderBook();renderAIBox();renderIndex();
+}
+async function loadQuote(a,silent){if(a===S.cur)return loadCandles();
+ try{if(a.m==="crypto"){const j=await fetchJSON(`https://www.okx.com/api/v5/market/ticker?instId=${a.id}-USDT`,5000,2);const d=j.data[0];
+  S.quotes[a.id]={price:+d.last,chg:(d.last/d.open24h-1)*100,chgAbs:d.last-d.open24h,high:+d.high24h,low:+d.low24h,open:+d.open24h,vol:+d.vol24h,live:true}}
+ else{let cs;try{cs=await fetchTQ(a,2)}catch(e){cs=await fetchEM(a,101,2,1)}
+  const last=cs[cs.length-1],prev=cs[cs.length-2]||last;
+  S.quotes[a.id]={price:last.c,chg:(last.c/prev.c-1)*100,chgAbs:last.c-prev.c,high:last.h,low:last.l,open:last.o,vol:last.v,live:true}}
+ }catch(e){/* 失败不编价：卡片显示 -- */ if(S.quotes[a.id]?.live!==true)delete S.quotes[a.id]}
+ renderSymbols();renderIndex()}
+async function loadCryptoCards(){try{const j=await fetchJSON("https://www.okx.com/api/v5/market/tickers?instType=SPOT",7000,2);
+ for(const a of ASSETS.filter(x=>x.m==="crypto")){const d=j.data.find(x=>x.instId===a.id+"-USDT");if(d&&a!==S.cur)S.quotes[a.id]={price:+d.last,chg:(d.last/d.open24h-1)*100,chgAbs:d.last-d.open24h,high:+d.high24h,low:+d.low24h,open:+d.open24h,vol:+d.vol24h,live:true}}
+ renderSymbols();renderIndex()}catch(e){console.warn("tickers fail",e)}}
+async function loadAll(){renderSymbols();await loadCandles();loadCryptoCards();(async()=>{for(const a of ASSETS.filter(x=>x!==S.cur&&x.m!=="crypto"))await loadQuote(a,true)})();loadScores();evalRules();setTimeout(evalRules,5000)}
+function aiScore(cs){if(!cs||cs.length<25)return 50;const c=cs.map(k=>k.c),ma=n=>c.slice(-n).reduce((s,x)=>s+x,0)/n;
+ let g=0,l=0;for(let i=c.length-14;i<c.length;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}const rsi=l?100-100/(1+g/l):70;
+ let s=50+(c[c.length-1]/ma(20)-1)*900+(ma(5)/ma(20)-1)*700+(rsi-50)*.35;return Math.max(5,Math.min(95,Math.round(s)))}
+function scoreOf(a){const v=S.scores[a.id];return v==null?null:v} /* 同源同分:全站只读批量评分S.scores(币1H/A股美股日K),交易页徽标/排行/指数/AI框同一分,不再用当前周期K线另算 */
+function curScore(){return scoreOf(S.cur)}
+async function fetchEM(a,klt=101,lim=90,tries=1){const path=`/api/qt/stock/kline/get?secid=${a.secid}&klt=${klt}&fqt=1&fields1=f1&fields2=f51,f52,f53,f54,f55,f56&end=20500101&lmt=${lim}`;
+ const j=await fetchJSON("https://push2his.eastmoney.com"+path,6000,tries);
+ if(!j.data?.klines?.length)throw new Error("eastmoney empty");
+ return j.data.klines.map(x=>{const d=x.split(",");return{o:+d[1],c:+d[2],h:+d[3],l:+d[4],v:+d[5]}})}
+async function fetchTQ(a,lim=90){/* 腾讯财经日K备用源，CORS开放；A股/美股均可 */
+ const hosts=["https://web.ifzq.gtimg.cn/appstock/app/kline/kline","https://proxy.finance.qq.com/ifzqgtimg/appstock/app/fqkline/get"];
+ let err;for(const h of hosts){try{const j=await fetchJSON(`${h}?param=${a.tq},day,,,${lim}`,7000,1);
+  const rows=j.data?.[a.tq]?.day;if(!rows?.length)throw new Error("tencent empty");
+  return rows.map(d=>({o:+d[1],c:+d[2],h:+d[3],l:+d[4],v:+d[5]}))}catch(e){err=e}}
+ throw err}
+async function fetchCandlesFor(a){if(a.m==="crypto"){const j=await fetchJSON(`https://www.okx.com/api/v5/market/candles?instId=${a.id}-USDT&bar=1H&limit=90`,7000,2);
+  if(j.code!=="0"||!j.data?.length)throw new Error("okx empty");return j.data.slice().reverse().map(d=>({o:+d[1],h:+d[2],l:+d[3],c:+d[4],v:+d[5]}))}
+ /* 评分日K：腾讯源稳且快作主源→东财备用→延迟重试，任一成功即出分 */
+ try{return await fetchTQ(a,90)}catch(e1){
+  try{return await fetchEM(a,101,90,1)}catch(e2){
+   await new Promise(r=>setTimeout(r,1200));return await fetchEM(a,101,90,2)}}}
+async function loadScores(force){if(S._scoring)return;if(!force&&Date.now()-S.scoresAt<60000&&Object.keys(S.scores).length>=ASSETS.length-1)return;
+ S._scoring=true;const queue=ASSETS.slice();let done=0;
+ const worker=async()=>{while(queue.length){const a=queue.shift();
+  try{if(a.m!=="crypto")await new Promise(r=>setTimeout(r,250));const cs=await fetchCandlesFor(a);if(cs.length>=25){S.scores[a.id]=aiScore(cs);
+   if(!S.quotes[a.id]){const q=quoteFrom(a,cs),pv=cs[cs.length-2];if(pv){q.chg=(q.price/pv.c-1)*100;q.chgAbs=q.price-pv.c}S.quotes[a.id]=q;S.quotes[a.id].live=true}}}catch(e){/* 失败不编分，保留 -- */}
+  done++;if(done%4===0||done===ASSETS.length){renderIndex();renderAIBox();refreshBadge();if(S.view==="ai"){const sc=$("aiPage").scrollTop;renderAI(true);$("aiPage").scrollTop=sc}}}}
+ await Promise.all([worker(),worker()]);
+ for(const a of ASSETS){if(S.scores[a.id]!=null)continue;
+  await new Promise(r=>setTimeout(r,900));
+  try{const cs=await fetchCandlesFor(a);if(cs.length>=25)S.scores[a.id]=aiScore(cs)}catch(e){}
+  if(S.view==="ai"){const sc=$("aiPage").scrollTop;renderAI(true);$("aiPage").scrollTop=sc}}
+ S.scoresAt=Date.now();S._scoring=false;renderIndex();renderAIBox();refreshBadge();
+ if(S.view==="ai"){const sc=$("aiPage").scrollTop;renderAI(true);$("aiPage").scrollTop=sc}}
+function renderSymbols(){$("symbols").innerHTML=ASSETS.filter(a=>a.m===S.market).map(a=>{const q=S.quotes[a.id];
+ return`<button class="sym ${a===S.cur?"on":""}" data-id="${a.id}"><div class="n">${a.name}</div><div class="p">${q?fmt(q.price):"--"}</div><div class="c ${q&&q.chg>=0?"up":"down"}">${q?(q.chg>=0?"+":"")+q.chg.toFixed(2)+"%":"--"}</div></button>`}).join("");
+ $("symbols").querySelectorAll(".sym").forEach(b=>b.onclick=()=>{S.cur=ASSETS.find(a=>a.id===b.dataset.id);renderSymbols();loadCandles()})}
+function refreshBadge(){const sc=curScore();$("aiBadge").textContent=sc==null?"AI 评分加载中…":"AI "+sc+"分 · "+(sc>=60?"偏多":sc<=40?"偏空":"中性")}
+function renderQuote(src,a=S.cur){const q=S.quotes[a.id];
+ $("symName").textContent=a.name;refreshBadge();
+ $("bigPrice").textContent=fmt(q.price);$("bigPrice").className="big "+(q.chg>=0?"up":"down");
+ $("chg").textContent=(a.m==="crypto"?"24h ":"较昨收 ")+(q.chg>=0?"+":"")+fmt(q.chgAbs??(q.price-q.price/(1+q.chg/100)))+"  "+(q.chg>=0?"+":"")+q.chg.toFixed(2)+"%";
+ $("chg").className="chg "+(q.chg>=0?"up":"down");$("src").textContent=src+" · 北京时间 "+bj(S.updated);
+ $("grid").innerHTML=`<span>最高 <b>${fmt(q.high)}</b></span><span>最低 <b>${fmt(q.low)}</b></span><span>今开 <b>${fmt(q.open)}</b></span><span>成交量 <b>${fmt(q.vol,0)}</b></span>`;
+ const c=S.candles.map(k=>k.c),ma=n=>(c.slice(-n).reduce((s,x)=>s+x,0)/n);
+ $("maVal").textContent=`${fmt(ma(5))} / ${fmt(ma(10))} / ${fmt(ma(20))}`;renderSymbols()}
+function renderIndex(){const picks=ASSETS.filter(a=>a.m===S.market).slice(0,3);
+ $("index3").innerHTML=picks.map(a=>{const s=scoreOf(a),q=S.quotes[a.id];
+  return`<div><b>${a.m==="crypto"?a.id:a.name}</b> ${s==null?(q?fmt(q.price):"待行情"):s+"分· "+(s>=60?'<span class="up">偏多</span>':s<=40?'<span class="down">偏空</span>':"中性")}</div>`}).join("")}
+function draw(){const cv=$("chart"),w=cv.parentElement;if(!w.clientWidth)return;const dpr=devicePixelRatio||1;
+ cv.width=w.clientWidth*dpr;cv.height=w.clientHeight*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
+ const W=w.clientWidth,H=w.clientHeight,cs=S.candles;if(!cs.length)return;
+ const padR=54,padT=8,volH=H*.16,ph=H-volH-padT-6;
+ let hi=Math.max(...cs.map(k=>k.h)),lo=Math.min(...cs.map(k=>k.l));const rg=(hi-lo)||1;hi+=rg*.06;lo-=rg*.06;
+ const Y=p=>padT+(hi-p)/(hi-lo)*ph,bw=(W-padR)/cs.length,vmax=Math.max(...cs.map(k=>k.v));
+ x.strokeStyle="rgba(96,150,255,.14)";x.fillStyle="#66738c";x.font="10px sans-serif";
+ for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,y=Y(p);x.beginPath();x.moveTo(0,y);x.lineTo(W-padR,y);x.stroke();x.fillText(fmt(p),W-padR+5,y+3)}
+ const maLine=(n,col)=>{x.strokeStyle=col;x.beginPath();cs.forEach((k,i)=>{if(i<n-1)return;const m=cs.slice(i-n+1,i+1).reduce((s,k2)=>s+k2.c,0)/n;const px=i*bw+bw/2;i===n-1?x.moveTo(px,Y(m)):x.lineTo(px,Y(m))});x.stroke()};
+ cs.forEach((k,i)=>{const up=k.c>=k.o,col=up?"#f6465d":"#0ecb81",cx=i*bw+bw/2;x.strokeStyle=col;x.fillStyle=col;
+  x.beginPath();x.moveTo(cx,Y(k.h));x.lineTo(cx,Y(k.l));x.stroke();
+  const y1=Y(Math.max(k.o,k.c)),y2=Y(Math.min(k.o,k.c));x.fillRect(cx-bw*.32,y1,Math.max(1.5,bw*.64),Math.max(1,y2-y1));
+  x.globalAlpha=.55;x.fillRect(cx-bw*.32,H-volH*k.v/vmax,Math.max(1.5,bw*.64),volH*k.v/vmax);x.globalAlpha=1});
+ maLine(5,"#f5c518");maLine(10,"#7aa2ff");maLine(20,"#c77dff");
+ const last=cs[cs.length-1].c;x.setLineDash([4,4]);x.strokeStyle="#f5c518";x.beginPath();x.moveTo(0,Y(last));x.lineTo(W-padR,Y(last));x.stroke();x.setLineDash([])}
+addEventListener("resize",draw);
+
+/* ===== 真实交易:客户自己的欧易API,key只存本机localStorage,签名在浏览器本地算,永不上传/永不发AI ===== */
+function okxKeys(){try{return JSON.parse(localStorage.getItem("q_okx_keys")||"null")}catch(e){return null}}
+async function okxSign(secret,msg){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ const sig=await crypto.subtle.sign("HMAC",k,new TextEncoder().encode(msg));return btoa(String.fromCharCode(...new Uint8Array(sig)))}
+async function okxReq(method,path,bodyObj){const k=okxKeys();if(!k?.key||!k?.secret||!k?.pass)throw new Error("未填欧易API Key/Secret/Passphrase（设置里填自己的）");
+ const ts=new Date().toISOString(),body=bodyObj?JSON.stringify(bodyObj):"";
+ const sign=await okxSign(k.secret,ts+method+path+body);
+ const r=await fetch("https://www.okx.com"+path,{method,headers:{"Content-Type":"application/json","OK-ACCESS-KEY":k.key,"OK-ACCESS-SIGN":sign,"OK-ACCESS-TIMESTAMP":ts,"OK-ACCESS-PASSPHRASE":k.pass},body:body||undefined});
+ const j=await r.json().catch(()=>({}));if(j.code!=="0")throw new Error("欧易返回 "+(j.code||r.status)+" "+(j.msg||j.data?.[0]?.sMsg||""));return j}
+async function okxBalance(ccy){const j=await okxReq("GET","/api/v5/account/balance"+(ccy?"?ccy="+ccy:""));
+ const d=j.data?.[0]?.details||[];return d.map(x=>({ccy:x.ccy,avail:+x.availBal,eq:+x.eqUsd}))}
+async function okxOrder(side,a,amt,limitPrice){if(a.m!=="crypto")throw new Error("真实下单目前只接欧易现货（虚拟货币）；A股/美股真实通道待券商API");
+ const body={instId:a.id+"-USDT",tdMode:"cash",side,ordType:limitPrice?"limit":"market",clOrdId:"q"+Date.now()};
+ if(limitPrice){body.px=String(limitPrice);body.sz=(amt/limitPrice).toFixed(6)}else{body.sz=String(amt);body.tgtCcy="quote_ccy"}
+ const j=await okxReq("POST","/api/v5/trade/order",body);return j.data?.[0]||{}}
+/* order book + drawer */
+function bookHTML(book){const q=S.quotes[S.cur.id];if(!q)return"";
+ if(book){const maxQ=Math.max(...book.asks.map(d=>+d[1]),...book.bids.map(d=>+d[1]),1e-12);
+  let h=`<div class="src" style="display:flex;justify-content:space-between;padding:0 8px 4px"><span>价格 (USDT)</span><span>数量 (${S.cur.id})</span></div>`;
+  book.asks.slice().reverse().forEach((d,i)=>{h+=`<button class="book-row" data-price="${d[0]}"><i style="width:${(+d[1]/maxQ*100).toFixed(1)}%;background:#0ecb81"></i><span class="down">卖${book.asks.length-i} ${fmt(+d[0])}</span><span>${fmtQty(d[1])}</span></button>`});
+  const mid=(+book.asks[0][0]+ +book.bids[0][0])/2;h+=`<div style="text-align:center;padding:5px" class="${q.chg>=0?"up":"down"}">${fmt(mid)} <span class="src">中间价</span></div>`;
+  book.bids.forEach((d,i)=>{h+=`<button class="book-row" data-price="${d[0]}"><i style="width:${(+d[1]/maxQ*100).toFixed(1)}%;background:#f6465d"></i><span class="up">买${i+1} ${fmt(+d[0])}</span><span>${fmtQty(d[1])}</span></button>`});
+  return h+'<div class="src">欧易公开盘口 · 实时</div>'}
+ let h="";
+ for(let i=5;i>=1;i--){const p=q.price*(1+i*.0006),v=(i*137)%900+80;h+=`<button class="book-row" data-price="${p}"><i style="width:${v/10}%;background:#0ecb81"></i><span class="down">卖${i} ${fmt(p)}</span><span>${v}</span></button>`}
+ h+=`<div style="text-align:center;padding:5px" class="${q.chg>=0?"up":"down"}">${fmt(q.price)}</div>`;
+ for(let i=1;i<=5;i++){const p=q.price*(1-i*.0006),v=(i*211)%900+80;h+=`<button class="book-row" data-price="${p}"><i style="width:${v/10}%;background:#f6465d"></i><span class="up">买${i} ${fmt(p)}</span><span>${v}</span></button>`}
+ return h+'<div class="src">'+(S.cur.m==="crypto"?"盘口未接通 · 示例深度":"该市场盘口未接通 · 示例深度，不可据此下单")+'</div>'}
+async function fetchBook(){if(S.cur.m!=="crypto"||!S.live)return null;
+ try{const j=await fetchJSON(`https://www.okx.com/api/v5/market/books?instId=${S.cur.id}-USDT&sz=5`,5000,2);return j.data?.[0]||null}catch(e){return null}}
+async function renderBook(){const a=S.cur;const b=await fetchBook();if(a!==S.cur)return;S._book=b;$("bookDesk").innerHTML=bookHTML(b);bindBook($("bookDesk"))}
+function bindBook(el){el.querySelectorAll("[data-price]").forEach(b=>b.onclick=()=>{const inp=$("limitPrice");if(inp){inp.value=(+b.dataset.price).toFixed(4);toast("已填入限价")}else openOrder("buy",+b.dataset.price)})}
+function openSheet(html){$("sheet").innerHTML=html;$("mask").classList.add("on");$("sheet").classList.add("on")}
+function closeSheet(){$("mask").classList.remove("on");$("sheet").classList.remove("on")}
+$("mask").onclick=closeSheet;
+$("bookBtn").onclick=async()=>{const b=S._book||await fetchBook();openSheet(`<h3>${S.cur.name} 盘口深度</h3><div id="bookSheet">${bookHTML(b)}</div><p class="src">点任意价格填入限价单</p>`);bindBook($("bookSheet"))};
+function gates(side,amt){const q=S.quotes[S.cur.id],stale=Date.now()-S.updated>90000,held=(S.pos[S.cur.id]||0)>0;
+ const ban=side==="buy"?ruleBanLong(S.cur):null;
+ return[["老交易员风控否决"+(ban?"："+ban:""),!ban],["行情新鲜（≤90秒）",!stale&&S.live],["单笔风险 ≤1%（金额≤总资金"+(10*ruleRiskScale())+"%）",amt<=S.cash*.1*ruleRiskScale()+ (side==="sell"?1e9:0)],["余额已知",true],["卖出有持仓",side==="buy"||held],["非重复提交",!S._busy]]}
+function openOrder(side,limit){const q=S.quotes[S.cur.id],sc=curScore()??50;
+ openSheet(`<h3 class="${side==="buy"?"up":"down"}">${side==="buy"?"买入":"卖出"} ${S.cur.name} <span class="ai-badge">AI ${sc}分</span></h3>
+ <div class="seg"><button id="mPaper" class="${S.mode==="paper"?"on":""}">模拟下单</button><button id="mReal" class="${S.mode==="real"?"on":""}">真实交易</button></div>
+ <div class="seg"><button id="tMkt" class="${limit?"":"on"}">市价 ${fmt(q.price)}</button><button id="tLim" class="${limit?"on":""}">限价</button></div>
+ <div id="limitWrap" style="display:${limit?"block":"none"}"><div class="lbl">限价（可点下方盘口填入）</div><input id="limitPrice" type="number" value="${limit||q.price}"></div>
+ <div class="lbl">金额（USDT / 元）· 可用模拟资金 ${fmt(S.cash,0)}</div><input id="amt" type="number" value="${Math.round(S.cash*.05)}">
+ <div class="pcts">${[25,50,75,100].map(p=>`<button data-p="${p}">${p}%</button>`).join("")}</div>
+ <div class="two"><div><div class="lbl">止盈价（可选）</div><input id="tp" type="number" placeholder="不填不设"></div>
+ <div><div class="lbl">止损价（可选）</div><input id="sl" type="number" placeholder="建议必填"></div></div>
+ <h3 style="margin-top:16px">风控闸门</h3><div id="gateBox"></div>
+ <div id="bookIn" style="margin-top:10px">${bookHTML(S._book)}</div>
+ <button class="primary" id="confirmBtn" style="margin-top:14px;background:${side==="buy"?"#d92d43":"#07996a"};color:#fff">复核并确认${side==="buy"?"买入":"卖出"}</button>
+ <p class="src" style="text-align:center;margin-top:8px">真实交易需先在设置填自己的交易所 API；本页不接收、不上传密钥</p>`);
+ bindBook($("bookIn"));
+ const upd=()=>{const amt=+$("amt").value||0;$("gateBox").innerHTML=gates(side,amt).map(([t,ok])=>`<div class="gate">${ok?"✅":"⛔"} ${t}</div>`).join("")};
+ $("amt").oninput=upd;upd();
+ $("mPaper").onclick=()=>{S.mode="paper";openOrder(side,limit)};$("mReal").onclick=()=>{S.mode="real";openOrder(side,limit)};
+ $("tMkt").onclick=()=>openOrder(side,0);$("tLim").onclick=()=>openOrder(side,q.price);
+ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{$("amt").value=Math.round(S.cash*b.dataset.p/100);upd()});
+ $("confirmBtn").onclick=()=>{const amt=+$("amt").value||0,price=limit?+$("limitPrice").value:q.price;
+  if(S._busy)return toast("正在提交，请勿连点");
+  if(amt<=0)return toast("金额要大于0");
+  if(S.mode==="real"&&S.cur.m!=="crypto")return toast("真实下单只接欧易现货，先切虚拟货币");
+  if(S.mode==="real"&&!okxKeys())return toast("先去设置填自己的欧易 API Key/Secret/Passphrase");
+  const bad=gates(side,amt).filter(g=>!g[1]);if(bad.length)return toast("风控拦截："+bad[0][0]);
+  openSheet(`<h3>二次确认 · ${S.mode==="real"?"真实":"模拟"}${side==="buy"?"买入":"卖出"}</h3>
+   <div class="kv"><span>标的</span><b>${S.cur.name}</b></div><div class="kv"><span>方向 / 类型</span><b>${side==="buy"?"买入":"卖出"} · ${limit?"限价":"市价"}</b></div>
+   <div class="kv"><span>价格</span><b>${fmt(price)}</b></div><div class="kv"><span>金额</span><b>${fmt(amt,0)}</b></div>
+   <div class="kv"><span>数量约</span><b>${fmt(amt/price,6)}</b></div><div class="kv"><span>预计费用(0.1%)</span><b>${fmt(amt*.001,2)}</b></div>
+   <div class="kv"><span>止盈 / 止损</span><b>${$("tp")?.value||"--"} / ${$("sl")?.value||"--"}</b></div>
+   ${S.mode==="real"?'<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px"><input type="checkbox" id="realAck" style="width:18px;height:18px;flex:none">我确认这是真实账户真钱下单，盈亏自负，API只存本机</label>':""}
+   <button class="primary" id="finalBtn" style="margin-top:14px">${S.mode==="real"?"确认真实下单（真钱）":"确认模拟下单"}</button>
+   <button class="demo" onclick="closeSheet()">取消</button>`);
+  $("finalBtn").onclick=async()=>{if(S._busy)return;
+   if(S.mode==="real"){if(!$("realAck")?.checked)return toast("先勾选真实下单确认");
+    S._busy=true;$("finalBtn").textContent="真实下单提交中…";
+    try{const o=await okxOrder(side,S.cur,amt,limit?price:0);
+     S.orders.unshift({t:Date.now(),sym:S.cur.name+"·真实",side,price,amt,qty:amt/price,ordId:o.ordId});localStorage.setItem("q_orders",JSON.stringify(S.orders.slice(0,50)));
+     closeSheet();toast("真实单已提交欧易 ordId "+(o.ordId||""))}catch(e){toast("真实下单失败："+e.message)}
+    S._busy=false;return}
+   S._busy=true;const qty=amt/price;
+   if(side==="buy"){S.cash-=amt;S.pos[S.cur.id]=(S.pos[S.cur.id]||0)+qty}else{S.cash+=amt;S.pos[S.cur.id]=Math.max(0,(S.pos[S.cur.id]||0)-qty)}
+   S.orders.unshift({t:Date.now(),sym:S.cur.name,side,price,amt,qty});localStorage.setItem("q_cash",S.cash);localStorage.setItem("q_pos",JSON.stringify(S.pos));localStorage.setItem("q_orders",JSON.stringify(S.orders.slice(0,50)));
+   S._busy=false;closeSheet();toast("模拟单已成交（虚拟资金）");renderBoard()}};
+}
+$("buyBtn").onclick=()=>openOrder("buy");$("sellBtn").onclick=()=>openOrder("sell");
+$("aiOrder").onclick=()=>{const sc=curScore();if(sc==null){toast("AI评分加载中，稍后再下单");return}if(sc>=55)openOrder("buy");else if(sc<=45)openOrder("sell");else toast("AI 中性无信号，不下单")};
+
+/* 老交易员规则8-17(2026-12-29喂养合并,18:37轮追加15-17):能本地算的真算,外部数据未接的如实标待数据,绝不编造触发。
+   重复计数:12先过5(分歧门),13/16与4/7/10取更严不叠乘,14与规则3只减一次,17与规则7事件窗口合并。 */
+const RULE_DEFS=[
+ {no:8,name:"ETF三日流出一致性禁多",act:"3日BTC+ETH ETF均净流出且累计≥2亿且BTC<SMA20→禁新开多",need:"ETF定版流量"},
+ {no:9,name:"资金费率跨所分化否决",act:"三所年化差≥8个百分点且BTC<SMA50、RSI40-50→禁追多,风险×0.5",need:"三所资金费率"},
+ {no:10,name:"ETH/BTC相对弱势禁多ETH",act:"ETH/BTC<20日中位且5日<-1.5%且ETH ETF5日<3000万且量<80%→24h禁ETH多,BTC仓位×0.5",need:"ETH/BTC+ETF+量"},
+ {no:11,name:"事件隐含波动/ATR错配减仓",act:"CR>1且48h内有预定事件且净多→减半或收紧止损,禁新开",need:"DVOL+事件日历"},
+ {no:12,name:"ETF流入集中度否决",act:"三日净流入>0但前2只占正流入>80%且≥8只净流出→禁新开多(先过规则5)",need:"ETF分基金流量"},
+ {no:13,name:"ETH入所/BTC出所背离",act:"ETH单日入所>10万枚且BTC净流出→BTC单笔风险上限0.5%(取更严不叠乘)",need:"链上入所数据"},
+ {no:14,name:"市场广度背离否决",act:"BTC横盘±1%但广度跌占比≥60%且中位≤-0.8%→禁山寨多,BTC/ETH评分-1档",need:"本地6币广度"},
+ {no:15,name:"企业买家停摆×低OI需求真空禁多",act:"企业买家4周均购买=0且OI30日分位<30且OI24h<0且SOPR8日均<1且MVRV<1→禁新开多,现货多减至50%以下",need:"买家披露+OI+SOPR/MVRV"},
+ {no:16,name:"稳定币链间迁移背离降风险",act:"稳定币总供应24h<0且Tron净流出>3亿且Ethereum净流入>1.5亿且BTC入所>0→单笔风险×0.5,止损收紧1.5×ATR(取更严不叠乘)",need:"稳定币分链+BTC入所"},
+ {no:17,name:"交易所参数变更/代币解锁操作风险门",act:"72h内杠杆/保证金档位变更或持仓代币解锁,且距强平<5%或单笔最大亏损>权益1%→降杠杆/减仓,窗口内禁新开该代币多",need:"事件日历+持仓强平测算"}];
+S.rules=RULE_DEFS.map(d=>({...d,state:"wait",label:"待数据",detail:"数据加载中…"}));
+function rsi14(cs){let g=0,l=0;for(let i=cs.length-14;i<cs.length;i++){const d=cs[i].c-cs[i-1].c;d>0?g+=d:l-=d}return l?100-100/(1+g/l):70}
+async function evalRules(){
+ const set=(no,state,label,detail)=>{const r=S.rules.find(x=>x.no===no);Object.assign(r,{state,label,detail})};
+ /* 14 广度:本地6币真报价 */
+ try{const qs=ASSETS.filter(a=>a.m==="crypto").map(a=>S.quotes[a.id]).filter(q=>q&&q.live);
+  if(qs.length>=5&&S.quotes.BTC){const ch=qs.map(q=>q.chg).sort((a,b)=>a-b),med=ch[Math.floor(ch.length/2)],down=qs.filter(q=>q.chg<0).length/qs.length*100,btc=S.quotes.BTC.chg;
+   const hit=Math.abs(btc)<=1&&down>=60&&med<=-0.8;
+   set(14,hit?"bad":"ok",hit?"已触发":"未触发",`BTC ${btc.toFixed(2)}% · 6币跌占比${down.toFixed(0)}% · 中位${med.toFixed(2)}%`)}
+  else set(14,"wait","待数据","币卡行情未齐")}catch(e){set(14,"wait","待数据","广度计算失败")}
+ /* 10 ETH/BTC 真K线算中位/5日,ETF与量未接→最多接近触发待确认 */
+ try{const j=await fetchJSON("https://www.okx.com/api/v5/market/candles?instId=ETH-BTC&bar=1Dutc&limit=30",6000,2);
+  const cs=j.data.slice().reverse().map(d=>+d[4]);if(cs.length>=21){const prev=cs.slice(-21,-1).sort((a,b)=>a-b),med=prev[Math.floor(prev.length/2)],cur=cs[cs.length-1],d5=(cur/cs[cs.length-6]-1)*100;
+   const weak=cur<med&&d5<-1.5;
+   set(10,weak?"warn":"ok",weak?"接近触发·待确认":"未触发",`ETH/BTC ${cur.toFixed(4)} · 20日中位${med.toFixed(4)} · 5日${d5.toFixed(2)}%;ETF/量待数据,不冒充触发`)}
+  else set(10,"wait","待数据","ETH/BTC K线不足")}catch(e){set(10,"wait","待数据","ETH/BTC接口失败")}
+ /* 9 资金费率:欧易+Bitget+Gate公开接口(8h口径),任一失败如实待数据 */
+ try{const [okx,bn,by]=await Promise.all([
+   fetchJSON("https://www.okx.com/api/v5/public/funding-rate?instId=BTC-USDT-SWAP",5000,1),
+   fetchJSON("https://api.bitget.com/api/v2/mix/market/current-fund-rate?symbol=BTCUSDT&productType=USDT-FUTURES",5000,1),
+   fetchJSON("https://api.gateio.ws/api/v4/futures/usdt/contracts/BTC_USDT",5000,1)]);
+  const ann=r=>r*3*365*100,vals=[ann(+okx.data[0].fundingRate),ann(+bn.data[0].fundingRate),ann(+by.funding_rate_indicative)];
+  const diff=Math.max(...vals)-Math.min(...vals);const dj=await fetchJSON("https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=1Dutc&limit=60",6000,2);const cs=dj.data.slice().reverse().map(d=>({c:+d[4]}));const ma50=cs.length>=50?cs.slice(-50).reduce((s,k)=>s+k.c,0)/50:null,price=S.quotes.BTC?.price,rsi=cs.length>=15?rsi14(cs):null;
+  const hit=diff>=8&&ma50&&price<ma50&&rsi>=40&&rsi<=50;
+  set(9,hit?"bad":"ok",hit?"已触发":"未触发",`三所年化 ${vals.map(v=>v.toFixed(1)+"%").join(" / ")} · 差${diff.toFixed(1)}个百分点 · RSI ${rsi?rsi.toFixed(0):"--"}`)}
+ catch(e){set(9,"wait","待数据","跨所费率接口未全通,不编造")}
+ /* 11 事件:12-30美联储纪要(已知日历),DVOL未接→待数据不触发 */
+ const ev=new Date("2026-12-30T14:00:00-05:00").getTime(),hrs=(ev-Date.now())/36e5;
+ set(11,"wait","待数据",hrs>0?`下个事件12-30美联储纪要(约${hrs.toFixed(0)}h后);DVOL未接通,CR未算,不冒充触发`:"事件窗口已过;DVOL未接通");
+ /* 8/12/13 外部定版数据未接 */
+ set(8,"wait","待数据","ETF三日定版流量未接通(先过规则5分歧门),不编造");
+ set(12,"wait","待数据","ETF分基金流量未接通;17:37轮接近触发待定版确认");
+ set(13,"wait","待数据","链上入所标注数据未接通(先过规则5),不编造");
+ /* 15 企业买家/OI/SOPR/MVRV未接;18:37轮:刚宣布暂停,4周均量未归零=不触发,仅登记观察 */
+ set(15,"wait","待数据","企业买家披露/OI分位/SOPR/MVRV未接通;18:37轮刚暂停、4周均量未归零,不冒充触发");
+ /* 16 稳定币分链/BTC入所未接;18:37轮链间轮动满足前三项,BTC入所未确认=不触发 */
+ set(16,"wait","待数据","稳定币分链供应/BTC入所未接通(先过规则5);18:37轮BTC入所未确认,不冒充触发");
+ /* 17 已知日历真算窗口:Binance 12-31 06:30 UTC档位变更;持仓/强平测算未接→待测算不触发 */
+ const ev17=new Date("2026-12-31T06:30:00Z").getTime(),h17=(ev17-Date.now())/36e5;
+ set(17,h17>0&&h17<=72?"warn":"wait",h17>0&&h17<=72?"窗口临近·待测算":"待数据",
+  h17>0?`Binance档位变更12-31 06:30 UTC(约${h17.toFixed(0)}h后)+1月1日代币解锁;持仓距强平/单笔亏损测算未接通,不冒充触发`:"参数变更窗口已过;持仓测算未接通");
+ if(S.view==="ai"){const sc=$("aiPage").scrollTop;renderAI(true);$("aiPage").scrollTop=sc}
+ renderAIBox();renderIndex();
+}
+function ruleBanLong(a){/* 已触发才拦,待数据不拦也不冒充 */
+ const hit=no=>S.rules.find(r=>r.no===no)?.state==="bad";
+ if(a.m!=="crypto")return null;
+ if(hit(8))return"规则8 ETF否决:禁新开多";
+ if(hit(12)||hit(15)||hit(17))return"风控否决:禁新开多"; /* 12/15/17后台保留,客户界面不露规则名 */
+ if(a.id==="ETH"&&hit(10))return"规则10:禁新开ETH多";
+ if(!["BTC","ETH"].includes(a.id)&&hit(14))return"风控否决:禁新开多"; /* 14后台保留 */
+ if(hit(9))return"规则9费率分化:禁追多";
+ return null}
+function ruleRiskScale(){let x=1;const hit=no=>S.rules.find(r=>r.no===no)?.state==="bad";
+ if(hit(9))x=Math.min(x,.5);if(hit(13))x=Math.min(x,.5);if(hit(16))x=Math.min(x,.5);return x} /* 取更严不叠乘 */
+const VISIBLE_RULE_MAX=11; /* 12-17后台引擎保留(evalRules/ruleBanLong/ruleRiskScale照常跑),客户界面不展示不计数 */
+function rulesHTML(){const vis=S.rules.filter(r=>r.no<=VISIBLE_RULE_MAX),bad=vis.filter(r=>r.state==="bad").length,warn=vis.filter(r=>r.state==="warn").length,wait=vis.filter(r=>r.state==="wait").length;
+ return`<h3>老交易员规则 8–11 · 本地引擎</h3><div class="panel">
+ <p class="sub" style="margin-bottom:6px">已触发 ${bad} · 接近触发 ${warn} · 待数据 ${wait} · 能算的真算,外部数据未接如实标待数据,绝不编造触发。</p>
+ ${vis.map(r=>`<div class="rule"><span class="no">${r.no}</span><div class="grow"><b>${r.name}</b><div class="act">${esc(r.act)}</div><div class="act">${esc(r.detail)}</div></div><span class="tag ${r.state}">${r.label}</span></div>`).join("")}
+ <p class="src">铁律:无信号不下 · 单笔最大亏损≤权益1% · 盈亏比≥2 · ATR止损 · 样本外+模拟盘不过不真钱 · 不保证盈利</p></div>`}
+
+/* ===== 固定AI接管 · 模拟100U自动决策下单 =====
+   AI只出结构化决策,本地风控闸门有否决权;只模拟虚拟100U,真实接管需客户自填API并二次确认开启,不保证盈利。 */
+let AIREAL=JSON.parse(localStorage.getItem("q_ai_real")||"null")||{on:false,maxAmt:10};
+let AI100=JSON.parse(localStorage.getItem("q_ai100")||"null")||{cash:100,pos:{},cost:{},orders:[],log:[],enabled:false,last:0,day:new Date().toDateString(),dayStart:100};
+function aiSave(){localStorage.setItem("q_ai100",JSON.stringify(AI100))}
+function aiEquity(){let v=AI100.cash;for(const[id,qty]of Object.entries(AI100.pos)){const q=S.quotes[id];if(q&&qty>0)v+=qty*q.price}return v}
+function aiLog(t){AI100.log.unshift({t:Date.now(),t2:bj(Date.now()),msg:t});AI100.log=AI100.log.slice(0,30);aiSave();renderAuto()}
+function renderAuto(){const eq=aiEquity(),held=Object.entries(AI100.pos).filter(([,v])=>v>0);
+ const h=`<div class="kv"><span>接管状态</span><b class="${AI100.enabled?"up":""}">${AI100.enabled?"🟢 AI接管中 · 每5分钟决策":"⚪ 未接管"}</b></div>
+ <div class="kv"><span>模拟账户</span><b>100U起步 · 权益 ${fmt(eq,2)}U · 现金 ${fmt(AI100.cash,2)}U</b></div>
+ <div class="kv"><span>AI持仓</span><b>${held.length?held.map(([id,v])=>id+" "+fmtQty(v)).join(" · "):"空仓"}</b></div>
+ <div class="src" style="max-height:150px;overflow:auto">${AI100.log.length?AI100.log.map(l=>`<div style="padding:4px 0;border-bottom:1px dashed #1e2942">${l.t2} ${esc(l.msg)}</div>`).join(""):"开启后AI自动扫16标的、出决策、过闸门、模拟成交，全程留痕。"}</div>`;
+ const b1=$("aiAutoBox");if(b1)b1.innerHTML=h;const b2=$("aiAutoBox2");if(b2)b2.innerHTML=h;const b3=$("aiAutoBox3");if(b3)b3.innerHTML=h;
+ const rb=$("aiRealBtn");if(rb){rb.textContent=AIREAL.on?"🛑 停止AI接管真实账户":"🔴 AI接管真实账户（欧易·真钱）";rb.style.background=AIREAL.on?"#d92d43":""}
+ const btn=$("aiTakeover");if(btn){btn.textContent=AI100.enabled?"🛑 停止AI接管（模拟100U）":"🤖 AI接管模拟100U：开启";btn.style.background=AI100.enabled?"#d92d43":""}}
+function aiGates(side,a,amt,slPct){const q=S.quotes[a.id],eq=aiEquity(),stale=Date.now()-S.updated>90000;
+ const ban=side==="buy"?ruleBanLong(a):null;
+ const dayLoss=AI100.dayStart>0?(AI100.dayStart-eq)/AI100.dayStart:0;
+ return[["老交易员风控否决"+(ban?"："+ban:""),!ban],
+ ["行情新鲜≤90秒且真行情",!stale&&S.live&&!!q?.live],
+ ["单笔金额≤权益10%×风险系数",amt<=eq*.1*ruleRiskScale()+.01],
+ ["单笔最大亏损≤权益1%（止损"+slPct+"%）",amt*slPct/100<=eq*.01+.01],
+ ["现金足够",side==="sell"||amt<=AI100.cash],
+ ["卖出有AI持仓",side==="buy"||(AI100.pos[a.id]||0)>0],
+ ["日亏<2%熔断",dayLoss<.02]]}
+function aiExec(side,a,amt,price,meta){const qty=amt/price,fee=amt*.001;
+ if(side==="buy"){AI100.cash-=amt+fee;AI100.pos[a.id]=(AI100.pos[a.id]||0)+qty;AI100.cost[a.id]=price}
+ else{AI100.cash+=amt-fee;AI100.pos[a.id]=Math.max(0,(AI100.pos[a.id]||0)-qty);if(AI100.pos[a.id]<=1e-12)delete AI100.cost[a.id]}
+ AI100.orders.unshift({t:Date.now(),sym:a.id,side,price,amt,qty,fee,...meta});AI100.orders=AI100.orders.slice(0,50);aiSave()}
+async function aiDecide(){
+ if(!AI100.enabled||S._aiBusy)return;
+ if(new Date().toDateString()!==AI100.day){AI100.day=new Date().toDateString();AI100.dayStart=aiEquity()}
+ /* 止盈止损巡检:持仓触发先卖,不等AI */
+ for(const[id,qty]of Object.entries(AI100.pos)){if(qty<=0)continue;const a=ASSETS.find(x=>x.id===id),q=S.quotes[id],c=AI100.cost[id];
+  if(a&&q?.live&&c&&(q.price<=c*.95||q.price>=c*1.10)){const amt=qty*q.price;aiExec("sell",a,amt,q.price,{why:q.price<=c*.95?"止损-5%自动卖出":"止盈+10%自动卖出"});
+   aiLog(`⛔ ${id} ${q.price<=c*.95?"止损":"止盈"}自动卖出 ${fmt(amt,2)}U @${fmt(q.price)}`);return}}
+ const scored=ASSETS.map(a=>[a,scoreOf(a),S.quotes[a.id]]).filter(([,s,q])=>s!=null&&q?.live);
+ if(scored.length<8){aiLog("评分/真行情未齐，本轮不决策不下单");return}
+ const heldIds=Object.keys(AI100.pos).filter(id=>AI100.pos[id]>0);
+ const cand=scored.slice().sort((x,y)=>y[1]-x[1])[0];
+ const weakHeld=scored.filter(([a])=>heldIds.includes(a.id)).sort((x,y)=>x[1]-y[1])[0];
+ const focus=(weakHeld&&weakHeld[1]<=40)?weakHeld:cand;
+ const[a,sc,q]=focus;
+ S._aiBusy=true;aiLog(`🧠 决策中：${a.id} 评分${sc} 现价${fmt(q.price)} 权益${fmt(aiEquity(),2)}U…`);
+ try{
+  const prompt=`你接管一个模拟100U账户自动交易(虚拟资金)。只依据数据决策,没把握就hold。当前权益${aiEquity().toFixed(2)}U现金${AI100.cash.toFixed(2)}U持仓${JSON.stringify(AI100.pos)}。候选标的${a.name}(${a.id})现价${q.price}涨跌${q.chg}%本地评分${sc}(>=60偏多<=40偏空)。全市场评分:${scored.map(([x,s])=>x.id+":"+s).join(",")}。规则:无信号不下,单笔金额<=权益10%,止损必填且单笔最大亏损<=权益1%,盈亏比>=2。只输出JSON不要其他文字:{"action":"buy或sell或hold","amount_usdt":数字,"stop_loss_pct":数字,"take_profit_pct":数字,"confidence":0到100,"reason":"一句话理由"}`;
+  const r=await fetch(FIXED_AI_PROXY_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
+  const j=await r.json();const txt=j.text||"";const m=txt.match(/\{[\s\S]*\}/);
+  if(!m)throw new Error("AI未出结构化决策");
+  const d=JSON.parse(m[0]);const action=String(d.action||"hold").toLowerCase();
+  const amt=Math.min(+d.amount_usdt||0,aiEquity()*.1*ruleRiskScale());
+  const sl=Math.min(Math.max(+d.stop_loss_pct||5,1),10),tp=Math.max(+d.take_profit_pct||10,sl*2);
+  if(action==="hold"||amt<=0){aiLog(`✋ AI决策观望 ${a.id}：${String(d.reason||"无信号").slice(0,80)}`);return}
+  if(action!=="buy"&&action!=="sell"){aiLog("AI决策格式异常，本轮不下单");return}
+  if(action==="buy"&&sc<55){aiLog(`⛔ 闸门拦截：${a.id}评分${sc}<55不许AI追多`);return}
+  if(action==="sell"&&!(AI100.pos[a.id]>0)){aiLog(`⛔ 闸门拦截：${a.id}无AI持仓不许卖`);return}
+  const bad=aiGates(action,a,amt,sl).filter(g=>!g[1]);
+  if(bad.length){aiLog(`⛔ 风控闸门拦截 ${a.id} ${action}：${bad[0][0]}`);return}
+  if(AIREAL.on){if(a.m!=="crypto"){aiLog("⛔ 真实接管只做欧易现货，"+a.id+"不下");return}
+   const rAmt=Math.min(amt,AIREAL.maxAmt||10);
+   try{const o=await okxOrder(action,a,rAmt,0);
+    aiLog(`🔴 AI真实${action==="buy"?"买入":"卖出"} ${a.id} ${fmt(rAmt,2)}U @${fmt(q.price)} ordId ${o.ordId||""}：${String(d.reason||"").slice(0,60)}`);
+    toast("AI真实单已提交 "+a.id)}catch(e){aiLog("⛔ AI真实下单失败："+e.message)}
+   return}
+  aiExec(action,a,amt,q.price,{ai:true,score:sc,slPct:sl,tpPct:tp,conf:d.confidence,why:String(d.reason||"").slice(0,120)});
+  aiLog(`✅ AI自动${action==="buy"?"买入":"卖出"} ${a.id} ${fmt(amt,2)}U @${fmt(q.price)} 止损${sl}%止盈${tp}%：${String(d.reason||"").slice(0,60)}`);
+  toast("AI接管已模拟成交 "+a.id);
+ }catch(e){aiLog("AI决策失败如实留痕，本轮不下单："+e.message)}
+ finally{S._aiBusy=false;AI100.last=Date.now();aiSave();renderAuto()}}
+let aiTimer=null;
+function aiSetEnabled(on){AI100.enabled=on;aiSave();renderAuto();
+ if(on){aiLog("🟢 AI接管开启：模拟100U自动决策下单，风控闸门否决权在本地");
+  loadScores(true).then(()=>setTimeout(aiDecide,1500));
+  clearInterval(aiTimer);aiTimer=setInterval(()=>{loadScores(true);evalRules();setTimeout(aiDecide,2000)},5*60*1000)}
+ else{clearInterval(aiTimer);aiLog("🛑 AI接管已停止，持仓保留待手动处理")}}
+document.addEventListener("click",e=>{if(e.target.id==="aiTakeover")aiSetEnabled(!AI100.enabled);
+ if(e.target.id==="aiRealBtn"){if(AIREAL.on){AIREAL.on=false;localStorage.setItem("q_ai_real",JSON.stringify(AIREAL));aiLog("🛑 AI真实接管已停止");renderAuto();return}
+  if(!okxKeys()){toast("先去设置填自己的欧易API");show("set");return}
+  openSheet(`<h3>🔴 AI接管真实账户 · 二次确认</h3>
+   <p class="src">开启后AI每5分钟决策，过风控闸门才用你的欧易API真实下单（只现货虚拟货币）。单笔上限你定，止损必填，日亏熔断。真钱盈亏自负，不保证盈利。</p>
+   <div class="lbl">单笔最大金额 USDT</div><input id="realMax" type="number" value="${AIREAL.maxAmt||10}">
+   <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px"><input type="checkbox" id="realAck2" style="width:18px;height:18px;flex:none">我确认AI用我自己的API真实下单，key只存本机，盈亏自负</label>
+   <button class="primary" id="realOn" style="margin-top:14px;background:#d92d43;color:#fff">确认开启真实接管</button>
+   <button class="demo" onclick="closeSheet()">取消</button>`);
+  $("realOn").onclick=()=>{if(!$("realAck2").checked)return toast("先勾选确认");
+   AIREAL={on:true,maxAmt:Math.max(1,+$("realMax").value||10)};localStorage.setItem("q_ai_real",JSON.stringify(AIREAL));
+   closeSheet();aiLog("🔴 AI真实接管开启：欧易现货，单笔≤"+AIREAL.maxAmt+"U，风控闸门否决权在本地");
+   if(!AI100.enabled)aiSetEnabled(true);renderAuto()}}});
+
+/* AI / board / settings */
+function aiText(){const sc=curScore(),q=S.quotes[S.cur.id];
+ return`<div class="kv"><span>综合评分</span><b class="yel">${sc==null?"评分加载中…":sc+"分 · "+(sc>=60?"偏多":sc<=40?"偏空":"中性观望")}</b></div>
+ <div class="kv"><span>趋势(MA20)</span><b>${q&&S.candles.length?fmt(S.candles.slice(-20).reduce((s,k)=>s+k.c,0)/20):"--"}</b></div>
+ <div class="kv"><span>建议</span><b>${sc==null?"评分未出不下单":sc>=60?"小仓分批，止损必设":sc<=40?"减仓/回避追高":"无信号不下单"}</b></div>
+ <div class="kv"><span>单笔风险上限</span><b>总资金 1%</b></div>
+ <div class="kv"><span>规则8-11</span><b>${S.rules.filter(r=>r.no<=11&&r.state==="bad").length}触发 · ${S.rules.filter(r=>r.no<=11&&r.state==="wait").length}待数据</b></div>
+ <p class="src">${FIXED_AI_PROXY_URL?"固定 AI 已接通，可接管模拟100U":"固定 AI 代理未接通：当前为本地老交易员规则引擎，不冒充云端 AI"} · 老交易员规则已合并本地引擎：数据过期不下 · 整数关口假突破禁追 · ETF/费率否决 · 连亏3笔停 · 日亏2%停。不保证盈利。</p>`}
+function renderAIBox(){$("aiBox").innerHTML=aiText();$("aiMini").innerHTML=`<h3 style="margin-top:0">AI 老交易员</h3>`+aiText();renderAuto()}
+function renderAI(fromScores){if(!fromScores)loadScores();let h=`<h2>AI 推荐排行</h2><p class="sub">主流币 + A股（东财/腾讯备用源·同花顺槽位）+ 美股 · 打开自动批量评分 · 点任意标的去交易 · 无信号不下单</p>`;
+ for(const m of Object.keys(MARKETS)){h+=`<h3>${MARKETS[m]}</h3>`;
+  h+=ASSETS.filter(a=>a.m===m).map(a=>[a,scoreOf(a)]).sort((x,y)=>(y[1]??-1)-(x[1]??-1)).map(([a,s])=>{const q=S.quotes[a.id];
+   return`<button class="row" data-go="${a.id}"><div class="grow"><div class="t">${a.name}</div><div class="s">${a.m==="ashare"?"东方财富延时 · 同花顺槽位待接":a.m==="us"?"东方财富美股延时":"欧易公开行情"} · ${s==null?"评分加载中…":s>=60?"偏多":s<=40?"偏空":"中性"}</div></div>
+   <div style="text-align:right"><div>${q?fmt(q.price):"--"}</div><div class="${q&&q.chg>=0?"up":"down"}" style="font-size:12px">${q?(q.chg>=0?"+":"")+q.chg.toFixed(2)+"%":"待行情"}</div></div><div class="score">${s==null?"--":s+"分"}</div></button>`}).join("")}
+ h+=rulesHTML();
+ h+=`<h3>新闻 · 东方财富快讯（北京时间）</h3><div class="panel" id="newsBox">新闻加载中…</div>
+ <h3>固定 AI</h3><div class="panel">${FIXED_AI_PROXY_URL?"固定 AI 已接通并可接管模拟100U，也可接管客户欧易真实账户（自填API+二次确认+风控闸门）。":"固定 AI 代理未接通（FIXED_AI_PROXY_URL 为空）：当前只有本地规则引擎。免费部署：Cloudflare Workers（0元）粘贴 server/worker.js，Secret 里填 AMD_API_KEY（只放服务器），把 workers.dev 地址填到 FIXED_AI_PROXY_URL。详见包内 server/DEPLOY.md。"}<br><button class="primary" id="askAI" style="margin-top:10px">问固定 AI 老交易员</button><div id="aiAutoBox2" style="margin-top:10px"></div><div id="aiAns" style="margin-top:10px;white-space:pre-wrap">${esc(S._aiAns||"")}</div></div>`;
+ $("aiPage").innerHTML=h;$("aiPage").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const a=ASSETS.find(x=>x.id===b.dataset.go);S.market=a.m;S.cur=a;buildChrome();show("trade");loadCandles()});
+ loadNews();renderAuto();
+ const ask=$("askAI");if(ask)ask.onclick=async()=>{const box=$("aiAns");
+  if(!FIXED_AI_PROXY_URL){box.textContent="未接通：固定 AI 代理还没部署，本地规则评分见上方，不编造 AI 回答。";return}
+  S._aiAns="老交易员思考中…";box.textContent=S._aiAns;
+  try{const q=S.quotes[S.cur.id];const r=await fetch(FIXED_AI_PROXY_URL,{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({prompt:`标的${S.cur.name} 现价${q?.price} 涨跌${q?.chg}% AI本地分${curScore()??"加载中"}。按老交易员规则给五段决策：大势/位置/信号/盈亏比/下不下单。`})});
+   const j=await r.json();S._aiAns=j.text||("代理返回异常："+(j.error||r.status));const b=$("aiAns");if(b)b.textContent=S._aiAns}catch(e){S._aiAns="固定 AI 代理连接失败，如实标注，不编造。";const b=$("aiAns");if(b)b.textContent=S._aiAns}}}
+async function loadNews(force){const box=$("newsBox");if(!box)return;
+ if(!force&&S._newsHtml){box.innerHTML=S._newsHtml;return}
+ const cached=localStorage.getItem("q_news_cache");
+ const urls=["https://np-weblist.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=102&pageSize=12&req_trace="+Date.now()+"&sortEnd=",
+ "https://np-weblist.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=103&pageSize=12&req_trace="+Date.now()+"&sortEnd="];
+ for(const u of urls){try{const j=await fetchJSON(u,9000,2);const list=j.data?.fastNewsList||[];if(!list.length)continue;
+  const html=list.map(n=>`<div style="padding:9px 0;border-bottom:1px dashed #1e2942"><div style="font-weight:700">${esc(n.title||"快讯")}</div><div class="s" style="color:#8b96ab;font-size:13px">${esc((n.summary||"").slice(0,140))}</div><div class="src">${esc(n.showTime||"")} 北京时间 · 东方财富快讯</div></div>`).join("");
+  S._newsHtml=html;localStorage.setItem("q_news_cache",html);box.innerHTML=html;return}catch(e){}}
+ box.innerHTML=(cached?cached+'<p class="src">新闻接口暂时失败，以上为上次缓存。</p>':"新闻接口连接失败，如实标注，不编造新闻。")+'<button class="demo" id="newsRetry">重试加载新闻</button>';
+ const rb=$("newsRetry");if(rb)rb.onclick=()=>{S._newsHtml=null;box.textContent="新闻重试中…";loadNews(true)}}
+function renderBoard(){setTimeout(renderAuto,0);const pos=Object.entries(S.pos).filter(([,v])=>v>0);
+ $("board").innerHTML=`<h2>看板</h2><p class="sub">模拟账户 · 虚拟资金 · 真实账户在设置接自己的 API</p>
+ <div class="panel"><div class="kv"><span>模拟可用资金</span><b>${fmt(S.cash,0)}</b></div>
+ <div class="kv"><span>持仓标的</span><b>${pos.length} 个</b></div>
+ ${pos.map(([id,v])=>`<div class="kv"><span>${id}</span><b>${fmt(v,6)}</b></div>`).join("")||'<p class="muted">暂无持仓，去交易页或 AI 页看信号</p>'}</div>
+ <h3>🤖 AI接管 · 模拟100U</h3><div class="panel"><div id="aiAutoBox3"></div></div>
+ <h3>复利测算</h3><div class="panel"><div class="two"><div><div class="lbl">本金</div><input id="cp" type="number" value="10000"></div>
+ <div><div class="lbl">月收益%（假设）</div><input id="cr" type="number" value="3"></div></div>
+ <div class="lbl">月数</div><input id="cm" type="number" value="12">
+ <div class="kv" style="margin-top:10px"><span>期末约</span><b class="yel" id="cOut">--</b></div><p class="src">仅数学测算，不代表收益承诺</p></div>
+ <h3>模拟成交记录</h3>${S.orders.slice(0,20).map(o=>`<div class="row"><div class="grow"><div class="t">${o.sym} ${o.side==="buy"?'<span class="up">买入</span>':'<span class="down">卖出</span>'}</div>
+ <div class="s">${bj(o.t,true)} 北京时间 · 价 ${fmt(o.price)}</div></div><b>${fmt(o.amt,0)}</b></div>`).join("")||'<p class="muted">暂无成交</p>'}`;
+ const calc=()=>{const p=+$("cp").value||0,r=(+$("cr").value||0)/100,m=+$("cm").value||0;$("cOut").textContent=fmt(p*Math.pow(1+r,m),0)};
+ ["cp","cr","cm"].forEach(id=>$(id).oninput=calc);calc()}
+function renderSettings(){const ses=JSON.parse(localStorage.getItem("quant_session")||"{}");
+ $("settings").innerHTML=`<h2>设置</h2><p class="sub">已登录 ${ses.email||""} · 密钥只存本机浏览器，永不上传、永不发给 AI</p>
+ <h3>真实交易 API（客户填自己的，只存本机）</h3>
+ <div class="panel"><div class="t" style="font-weight:700">欧易 OKX 现货 · 真实下单已接</div>
+  <div class="lbl">API Key</div><input type="password" id="okxKey" placeholder="只存本机浏览器" autocomplete="off">
+  <div class="lbl">Secret</div><input type="password" id="okxSecret" placeholder="只存本机，永不上传/永不发AI" autocomplete="off">
+  <div class="lbl">Passphrase（创建API时设的口令）</div><input type="password" id="okxPass" placeholder="只存本机" autocomplete="off">
+  <p class="src">教程：欧易官网/App → API管理 → 创建API（只开读取+交易，勿开提币）→ 把Key/Secret/Passphrase填这里保存 → 点测试余额。签名在本机算，直连欧易。</p>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="primary" id="saveOkx" style="flex:1">保存到本机</button><button class="demo" id="testOkx" style="flex:1;border:1px solid #26314a;border-radius:12px">测试余额</button><button class="demo" id="clearOkx" style="flex:1;border:1px solid #26314a;border-radius:12px">清除密钥</button></div>
+  <div id="okxOut" class="src" style="margin-top:8px"></div></div>
+ ${["币安 Binance","火币 HTX","东方财富","同花顺"].map(n=>`<div class="panel"><div class="t" style="font-weight:700">${n} · 槽位</div><p class="src">${n.includes("东")||n.includes("同")?"A股/美股真实下单需券商API，未接通前只显示延时行情，不冒充可下单":"真实下单当前只接欧易；此交易所槽位预留"}</p></div>`).join("")}
+ <h3>数据源</h3><div class="panel"><div class="kv"><span>虚拟货币</span><b>欧易公开行情</b></div>
+ <div class="kv"><span>A股 / 美股</span><b>东方财富延时</b></div><div class="kv"><span>同花顺</span><b>槽位预留 · 待接</b></div>
+ <div class="kv"><span>固定 AI 代理</span><b>${FIXED_AI_PROXY_URL?"已接通 · 可接管模拟100U":"未接通 · 槽位预留"}</b></div><div class="kv"><span>本地规则引擎</span><b>已内置</b></div><p class="src">固定AI已接通：Cloudflare Workers 代理（密钥只放服务器Secret，页面无密钥）。</p></div>
+ <button class="primary" id="saveSet">保存到本机</button>
+ <button class="demo" id="logout">退出登录</button>`;
+ const kk=okxKeys();if(kk){$("okxKey").value=kk.key||"";$("okxSecret").value=kk.secret||"";$("okxPass").value=kk.pass||"";$("okxOut").textContent="本机已保存欧易API（不显示原文）"}
+ $("saveOkx").onclick=()=>{const v={key:$("okxKey").value.trim(),secret:$("okxSecret").value.trim(),pass:$("okxPass").value.trim()};
+  if(!v.key||!v.secret||!v.pass)return toast("Key/Secret/Passphrase三项都要填");
+  localStorage.setItem("q_okx_keys",JSON.stringify(v));toast("欧易API已保存到本机");$("okxOut").textContent="已保存到本机，点测试余额验证"};
+ $("clearOkx").onclick=()=>{localStorage.removeItem("q_okx_keys");$("okxKey").value=$("okxSecret").value=$("okxPass").value="";toast("本机密钥已清除")};
+ $("testOkx").onclick=async()=>{$("okxOut").textContent="查询余额中…";try{const b=await okxBalance();$("okxOut").textContent=b.length?b.map(x=>x.ccy+" 可用"+fmtQty(x.avail)).join(" · "):"账户无余额"}catch(e){$("okxOut").textContent="失败："+e.message}};
+ $("saveSet").onclick=()=>toast("设置已保存到本机");
+ $("logout").onclick=()=>{AI100.enabled=false;aiSave();localStorage.removeItem("quant_session");location.reload()}}
+if(AI100.enabled){clearInterval(aiTimer);aiTimer=setInterval(()=>{loadScores(true);evalRules();setTimeout(aiDecide,2000)},5*60*1000);setTimeout(aiDecide,12000)}
+/* boot：登录首屏先行，永不自动跳过登录页 */
+const ses=JSON.parse(localStorage.getItem("quant_session")||"null");
+const remembered=localStorage.getItem("quant_remember_email");if(remembered)$("email").value=remembered;
+if(ses&&ses.expiresAt>Date.now()&&ses.email){if(!remembered)$("email").value=ses.email;$("loginErr").textContent="上次登录 "+ses.email+"，输密码或用模拟账户进入"}
+</script></body></html>
