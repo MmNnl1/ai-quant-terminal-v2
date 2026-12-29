@@ -327,7 +327,7 @@ main,.view,.scroll,.card,.panel,.row{box-sizing:border-box;max-width:100%}
    <div class="periods" id="periods"></div>
    <div class="ma"><i style="color:#f5c518">MA5</i><i style="color:#7aa2ff">MA10</i><i style="color:#c77dff">MA20</i><span id="maVal"></span></div>
    <div id="chartWrap"><canvas id="chart"></canvas></div>
-   <div class="index3" id="index3"></div>
+   <div class="index3" id="index3"></div><div id="emBox" class="src" style="padding:8px 2px">东方财富 A股指数加载中…</div><div id="swapBox" class="src" style="padding:8px 2px;display:none">OE合约资金费率加载中…</div>
   </div>
   <div class="trade-btns"><button class="buy" id="buyBtn">买入</button><button class="sell" id="sellBtn">卖出</button></div>
   <button class="book-link" id="bookBtn">盘口深度 ⌃</button>
@@ -357,9 +357,11 @@ const $=id=>document.getElementById(id), fmt=(n,d)=>n==null||isNaN(n)?"--":Numbe
 const fmtQty=n=>{n=+n;if(!isFinite(n))return"--";if(n===0)return"0";const a=Math.abs(n);if(a<1e-6)return n.toExponential(2);const d=a>=1000?0:a>=100?2:a>=1?4:6;return n.toLocaleString("zh-CN",{minimumFractionDigits:0,maximumFractionDigits:d})};
 const bj=(t,full)=>new Date(t).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false,...(full?{month:"2-digit",day:"2-digit"}:{hour:"2-digit",minute:"2-digit",second:"2-digit"})});
 const FIXED_AI_PROXY_URL="https://tiny-meadow-83dd.myyllll63.workers.dev/api/ai-decision"; /* 固定AI已部署，只填代理地址，绝不填密钥 */
-const MARKETS={crypto:"虚拟货币",ashare:"A股",us:"美股"};
+const MARKETS={crypto:"虚拟货币",swap:"OE合约",ashare:"A股",us:"美股"};
+const instOf=a=>a.m==="swap"?a.base+"-USDT-SWAP":a.id+"-USDT";
 const ASSETS=[
  {id:"BTC",m:"crypto",name:"BTC/USDT",seed:48787},{id:"ETH",m:"crypto",name:"ETH/USDT",seed:2712},{id:"SOL",m:"crypto",name:"SOL/USDT",seed:172.4},{id:"BNB",m:"crypto",name:"BNB/USDT",seed:598},{id:"XRP",m:"crypto",name:"XRP/USDT",seed:0.62},{id:"DOGE",m:"crypto",name:"DOGE/USDT",seed:0.158},
+ {id:"BTC-SWAP",base:"BTC",m:"swap",name:"BTC永续",seed:48787},{id:"ETH-SWAP",base:"ETH",m:"swap",name:"ETH永续",seed:2712},{id:"SOL-SWAP",base:"SOL",m:"swap",name:"SOL永续",seed:172.4},{id:"BNB-SWAP",base:"BNB",m:"swap",name:"BNB永续",seed:598},{id:"XRP-SWAP",base:"XRP",m:"swap",name:"XRP永续",seed:0.62},{id:"DOGE-SWAP",base:"DOGE",m:"swap",name:"DOGE永续",seed:0.158},
  {id:"000001",m:"ashare",name:"上证指数",secid:"1.000001",tq:"sh000001",seed:3376},{id:"399001",m:"ashare",name:"深证成指",secid:"0.399001",tq:"sz399001",seed:10682},{id:"600519",m:"ashare",name:"贵州茅台",secid:"1.600519",tq:"sh600519",seed:1468},{id:"000858",m:"ashare",name:"五粮液",secid:"0.000858",tq:"sz000858",seed:132.5},{id:"300750",m:"ashare",name:"宁德时代",secid:"0.300750",tq:"sz300750",seed:262},
  {id:"NVDA",m:"us",name:"英伟达 NVDA",secid:"105.NVDA",tq:"usNVDA.OQ",seed:141.85},{id:"MU",m:"us",name:"美光 MU",secid:"105.MU",tq:"usMU.OQ",seed:102.4},{id:"SOXL",m:"us",name:"三倍半导体 SOXL",secid:"107.SOXL",tq:"usSOXL.AM",seed:31.6},{id:"AAPL",m:"us",name:"苹果 AAPL",secid:"105.AAPL",tq:"usAAPL.OQ",seed:232},{id:"TSLA",m:"us",name:"特斯拉 TSLA",secid:"105.TSLA",tq:"usTSLA.OQ",seed:342}];
 const PERIODS=[["1m","分时"],["5m","5分"],["10m","10分"],["15m","15分"],["1H","1时"],["4H","4时"],["1D","日K"]];
@@ -473,18 +475,18 @@ async function loadCandles(){
  const a=S.cur,seq=(S._seq=(S._seq||0)+1),per=S.period;let cs=null,src="",ticker=null;
  $("symName").textContent=a.name;$("bigPrice").textContent="--";$("chg").textContent="加载中…";$("src").textContent="行情加载中…";$("aiBadge").textContent="AI --分";$("grid").innerHTML="";$("maVal").textContent="";$("bookDesk").innerHTML="加载中…";S.candles=[];draw();
  try{
-  if(a.m==="crypto"){
+  if(a.m==="crypto"||a.m==="swap"){
    /* 欧易无10m周期：5m两根聚合；其余用官方bar */
    const bar={"1m":"1m","5m":"5m","10m":"5m","15m":"15m","1H":"1H","4H":"4H","1D":"1Dutc"}[per];
    const lim=per==="10m"?180:90;
    const [j,t]=await Promise.all([
-    fetchJSON(`https://www.okx.com/api/v5/market/candles?instId=${a.id}-USDT&bar=${bar}&limit=${lim}`),
-    fetchJSON(`https://www.okx.com/api/v5/market/ticker?instId=${a.id}-USDT`).catch(()=>null)]);
+    fetchJSON(`https://www.okx.com/api/v5/market/candles?instId=${instOf(a)}&bar=${bar}&limit=${lim}`),
+    fetchJSON(`https://www.okx.com/api/v5/market/ticker?instId=${instOf(a)}`).catch(()=>null)]);
    if(j.code!=="0"||!j.data?.length)throw new Error(j.msg||"okx empty");
    cs=j.data.slice().reverse().map(d=>({o:+d[1],h:+d[2],l:+d[3],c:+d[4],v:+d[5]}));
    if(per==="10m")cs=aggregate(cs,2);
    if(t?.data?.[0]){const d=t.data[0];ticker={price:+d.last,chg:(d.last/d.open24h-1)*100,chgAbs:d.last-d.open24h,high:+d.high24h,low:+d.low24h,open:+d.open24h,vol:+d.vol24h}}
-   src="欧易公开行情 · 实时"}
+   src=(a.m==="swap"?"欧易永续合约公开行情 · 实时 · 演示不真下单":"欧易公开行情 · 实时")}
   else{const klt={"1m":1,"5m":5,"10m":5,"15m":15,"1H":60,"4H":60,"1D":101}[per];
    const lim=(per==="10m"||per==="4H")?360:90;
    let j,fb=false;if(per==="1D"){try{cs=await fetchTQ(a,90);src="腾讯财经延时日K"}catch(e){cs=null}}
@@ -498,20 +500,33 @@ async function loadCandles(){
  }catch(e){console.warn("quote fail",a.id,e)}
  if(seq!==S._seq||a!==S.cur)return; /* 旧请求不覆盖新标的 */
  S.live=!!(cs&&cs.length>5);if(!S.live){cs=seeded(a);src="行情未接通 · 离线示例图，不可真下单"}
- S.candles=cs;S.updated=Date.now();S.quotes[a.id]=ticker||quoteFrom(a,cs);if(!ticker&&cs.length>1){const pv=cs[cs.length-2];S.quotes[a.id].chg=(S.quotes[a.id].price/pv.c-1)*100;S.quotes[a.id].chgAbs=S.quotes[a.id].price-pv.c}S.quotes[a.id].live=S.live;renderQuote(src,a);draw();renderBook();renderAIBox();renderIndex();
+ S.candles=cs;S.updated=Date.now();S.quotes[a.id]=ticker||quoteFrom(a,cs);if(!ticker&&cs.length>1){const pv=cs[cs.length-2];S.quotes[a.id].chg=(S.quotes[a.id].price/pv.c-1)*100;S.quotes[a.id].chgAbs=S.quotes[a.id].price-pv.c}S.quotes[a.id].live=S.live;renderQuote(src,a);draw();renderBook();renderAIBox();renderIndex();loadEM();loadSwapInfo();updateTradeBtns();
 }
 async function loadQuote(a,silent){if(a===S.cur)return loadCandles();
- try{if(a.m==="crypto"){const j=await fetchJSON(`https://www.okx.com/api/v5/market/ticker?instId=${a.id}-USDT`,5000,2);const d=j.data[0];
+ try{if(a.m==="crypto"||a.m==="swap"){const j=await fetchJSON(`https://www.okx.com/api/v5/market/ticker?instId=${instOf(a)}`,5000,2);const d=j.data[0];
   S.quotes[a.id]={price:+d.last,chg:(d.last/d.open24h-1)*100,chgAbs:d.last-d.open24h,high:+d.high24h,low:+d.low24h,open:+d.open24h,vol:+d.vol24h,live:true}}
  else{let cs;try{cs=await fetchTQ(a,2)}catch(e){cs=await fetchEM(a,101,2,1)}
   const last=cs[cs.length-1],prev=cs[cs.length-2]||last;
   S.quotes[a.id]={price:last.c,chg:(last.c/prev.c-1)*100,chgAbs:last.c-prev.c,high:last.h,low:last.l,open:last.o,vol:last.v,live:true}}
  }catch(e){/* 失败不编价：卡片显示 -- */ if(S.quotes[a.id]?.live!==true)delete S.quotes[a.id]}
  renderSymbols();renderIndex()}
-async function loadCryptoCards(){try{const j=await fetchJSON("https://www.okx.com/api/v5/market/tickers?instType=SPOT",7000,2);
- for(const a of ASSETS.filter(x=>x.m==="crypto")){const d=j.data.find(x=>x.instId===a.id+"-USDT");if(d&&a!==S.cur)S.quotes[a.id]={price:+d.last,chg:(d.last/d.open24h-1)*100,chgAbs:d.last-d.open24h,high:+d.high24h,low:+d.low24h,open:+d.open24h,vol:+d.vol24h,live:true}}
- renderSymbols();renderIndex()}catch(e){console.warn("tickers fail",e)}}
-async function loadAll(){renderSymbols();await loadCandles();loadCryptoCards();(async()=>{for(const a of ASSETS.filter(x=>x!==S.cur&&x.m!=="crypto"))await loadQuote(a,true)})();loadScores();loadFunnel();evalRules();setTimeout(evalRules,5000)}
+async function loadCryptoCards(){for(const [type,m] of [["SPOT","crypto"],["SWAP","swap"]]){try{const j=await fetchJSON("https://www.okx.com/api/v5/market/tickers?instType="+type,7000,2);
+ for(const a of ASSETS.filter(x=>x.m===m)){const d=j.data.find(x=>x.instId===instOf(a));if(d&&a!==S.cur)S.quotes[a.id]={price:+d.last,chg:(d.last/d.open24h-1)*100,chgAbs:d.last-d.open24h,high:+d.high24h,low:+d.low24h,open:+d.open24h,vol:+d.vol24h,live:true}}
+ }catch(e){console.warn("tickers fail",type,e)}}renderSymbols();renderIndex()}
+async function loadEM(){const box=$("emBox");if(!box)return;
+ try{const j=await fetchJSON("https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&secids=1.000001,0.399001,0.399006&fields=f2,f3,f12,f14",7000,2);
+  const d=j.data?.diff||[];if(!d.length)throw 0;
+  box.innerHTML="东方财富 · "+d.map(x=>`${esc(x.f14)} <b>${fmt(+x.f2)}</b> <span class="${x.f3>=0?"up":"down"}">${x.f3>=0?"+":""}${(+x.f3).toFixed(2)}%</span>`).join("　")+"　· 快讯见 AI 页";
+ }catch(e){box.textContent="东方财富 A股指数接口暂时失败，已降级不编造，可点刷新重试 · 快讯见 AI 页"}}
+async function loadSwapInfo(){const box=$("swapBox"),a=S.cur;if(!box)return;
+ if(a.m!=="swap"){box.style.display="none";return}box.style.display="block";box.textContent="OE合约资金费率 / 持仓量加载中…";
+ try{const [f,o]=await Promise.all([fetchJSON(`https://www.okx.com/api/v5/public/funding-rate?instId=${instOf(a)}`,6000,2),fetchJSON(`https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=${instOf(a)}`,6000,2)]);
+  const fd=f.data[0],od=o.data[0];if(a!==S.cur)return;
+  box.innerHTML=`OE永续 · 资金费率 <b>${(+fd.fundingRate*100).toFixed(4)}%</b> · 下次 ${bj(+fd.nextFundingTime,true)} · 持仓量 <b>${fmt(+od.oiCcy,0)} ${a.base}</b>（约 ${fmt(+od.oiUsd/1e8,2)}亿U）· 演示不真下单`;
+ }catch(e){if(a===S.cur)box.textContent="OE合约资金费率/持仓量接口暂时失败，已降级不编造"}}
+function updateTradeBtns(){const sw=S.cur.m==="swap";$("buyBtn").textContent=sw?"做多":"买入";$("sellBtn").textContent=sw?"做空":"卖出";
+ $("riskNote").textContent=sw?"OE永续合约 · 演示样子 · 不真下单 · 杠杆有爆仓风险":"真实交易 · 客户自己的欧易API · 风控闸门开启"}
+async function loadAll(){renderSymbols();await loadCandles();loadCryptoCards();(async()=>{for(const a of ASSETS.filter(x=>x!==S.cur&&x.m!=="crypto"&&x.m!=="swap"))await loadQuote(a,true)})();loadScores();loadFunnel();evalRules();setTimeout(evalRules,5000)}
 function aiScore(cs){if(!cs||cs.length<25)return 50;const c=cs.map(k=>k.c),ma=n=>c.slice(-n).reduce((s,x)=>s+x,0)/n;
  let g=0,l=0;for(let i=c.length-14;i<c.length;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}const rsi=l?100-100/(1+g/l):70;
  let s=50+(c[c.length-1]/ma(20)-1)*900+(ma(5)/ma(20)-1)*700+(rsi-50)*.35;return Math.max(5,Math.min(95,Math.round(s)))}
@@ -527,7 +542,7 @@ async function fetchTQ(a,lim=90){/* 腾讯财经日K备用源，CORS开放；A�
   const rows=j.data?.[a.tq]?.day;if(!rows?.length)throw new Error("tencent empty");
   return rows.map(d=>({o:+d[1],c:+d[2],h:+d[3],l:+d[4],v:+d[5]}))}catch(e){err=e}}
  throw err}
-async function fetchCandlesFor(a){if(a.m==="crypto"){const j=await fetchJSON(`https://www.okx.com/api/v5/market/candles?instId=${a.id}-USDT&bar=1H&limit=90`,7000,2);
+async function fetchCandlesFor(a){if(a.m==="crypto"||a.m==="swap"){const j=await fetchJSON(`https://www.okx.com/api/v5/market/candles?instId=${instOf(a)}&bar=1H&limit=90`,7000,2);
   if(j.code!=="0"||!j.data?.length)throw new Error("okx empty");return j.data.slice().reverse().map(d=>({o:+d[1],h:+d[2],l:+d[3],c:+d[4],v:+d[5]}))}
  /* 评分日K：腾讯源稳且快作主源→东财备用→延迟重试，任一成功即出分 */
  try{return await fetchTQ(a,90)}catch(e1){
@@ -553,7 +568,7 @@ function refreshBadge(){const sc=curScore();$("aiBadge").textContent=sc==null?"A
 function renderQuote(src,a=S.cur){const q=S.quotes[a.id];
  $("symName").textContent=a.name;refreshBadge();
  $("bigPrice").textContent=fmt(q.price);$("bigPrice").className="big "+(q.chg>=0?"up":"down");
- $("chg").textContent=(a.m==="crypto"?"24h ":"较昨收 ")+(q.chg>=0?"+":"")+fmt(q.chgAbs??(q.price-q.price/(1+q.chg/100)))+"  "+(q.chg>=0?"+":"")+q.chg.toFixed(2)+"%";
+ $("chg").textContent=((a.m==="crypto"||a.m==="swap")?"24h ":"较昨收 ")+(q.chg>=0?"+":"")+fmt(q.chgAbs??(q.price-q.price/(1+q.chg/100)))+"  "+(q.chg>=0?"+":"")+q.chg.toFixed(2)+"%";
  $("chg").className="chg "+(q.chg>=0?"up":"down");$("src").textContent=src+" · 北京时间 "+bj(S.updated);
  $("grid").innerHTML=`<span>最高 <b>${fmt(q.high)}</b></span><span>最低 <b>${fmt(q.low)}</b></span><span>今开 <b>${fmt(q.open)}</b></span><span>成交量 <b>${fmt(q.vol,0)}</b></span>`;
  const c=S.candles.map(k=>k.c),ma=n=>(c.slice(-n).reduce((s,x)=>s+x,0)/n);
@@ -561,7 +576,7 @@ function renderQuote(src,a=S.cur){const q=S.quotes[a.id];
 function renderIndex(){const picks=ASSETS.filter(a=>a.m===S.market).slice(0,3),box=$("index3");
  if(box.dataset.m!==S.market||box.children.length!==3){box.dataset.m=S.market;box.innerHTML=picks.map(()=>`<div><b></b> <span></span></div>`).join("")}
  picks.forEach((a,i)=>{const s=scoreOf(a),q=S.quotes[a.id],el=box.children[i];
-  el.querySelector("b").textContent=a.m==="crypto"?a.id:a.name;
+  el.querySelector("b").textContent=a.m==="crypto"?a.id:a.m==="swap"?a.base+"永续":a.name;
   const sp=el.querySelector("span");sp.textContent=s==null?(q?fmt(q.price):"待行情"):s+"分· "+(s>=60?"偏多":s<=40?"偏空":"中性");
   sp.className=s!=null&&s>=60?"up":s!=null&&s<=40?"down":""})}
 function draw(){const cv=$("chart"),w=cv.parentElement;if(!w.clientWidth)return;const dpr=devicePixelRatio||1;
@@ -599,7 +614,7 @@ async function okxOrder(side,a,amt,limitPrice){if(!session())throw new Error("�
 /* order book + drawer */
 function bookHTML(book){const q=S.quotes[S.cur.id];if(!q)return"";
  if(book){const maxQ=Math.max(...book.asks.map(d=>+d[1]),...book.bids.map(d=>+d[1]),1e-12);
-  let h=`<div class="src" style="display:flex;justify-content:space-between;padding:0 8px 4px"><span>价格 (USDT)</span><span>数量 (${S.cur.id})</span></div>`;
+  let h=`<div class="src" style="display:flex;justify-content:space-between;padding:0 8px 4px"><span>价格 (USDT)</span><span>数量 (${S.cur.base||S.cur.id})</span></div>`;
   book.asks.slice().reverse().forEach((d,i)=>{h+=`<button class="book-row" data-price="${d[0]}"><i style="width:${(+d[1]/maxQ*100).toFixed(1)}%;background:#0ecb81"></i><span class="down">卖${book.asks.length-i} ${fmt(+d[0])}</span><span>${fmtQty(d[1])}</span></button>`});
   const mid=(+book.asks[0][0]+ +book.bids[0][0])/2;h+=`<div style="text-align:center;padding:5px" class="${q.chg>=0?"up":"down"}">${fmt(mid)} <span class="src">中间价</span></div>`;
   book.bids.forEach((d,i)=>{h+=`<button class="book-row" data-price="${d[0]}"><i style="width:${(+d[1]/maxQ*100).toFixed(1)}%;background:#f6465d"></i><span class="up">买${i+1} ${fmt(+d[0])}</span><span>${fmtQty(d[1])}</span></button>`});
@@ -609,8 +624,8 @@ function bookHTML(book){const q=S.quotes[S.cur.id];if(!q)return"";
  h+=`<div style="text-align:center;padding:5px" class="${q.chg>=0?"up":"down"}">${fmt(q.price)}</div>`;
  for(let i=1;i<=5;i++){const p=q.price*(1-i*.0006),v=(i*211)%900+80;h+=`<button class="book-row" data-price="${p}"><i style="width:${v/10}%;background:#f6465d"></i><span class="up">买${i} ${fmt(p)}</span><span>${v}</span></button>`}
  return h+'<div class="src">'+(S.cur.m==="crypto"?"盘口未接通 · 示例深度":"该市场盘口未接通 · 示例深度，不可据此下单")+'</div>'}
-async function fetchBook(){if(S.cur.m!=="crypto"||!S.live)return null;
- try{const j=await fetchJSON(`https://www.okx.com/api/v5/market/books?instId=${S.cur.id}-USDT&sz=5`,5000,2);return j.data?.[0]||null}catch(e){return null}}
+async function fetchBook(){if((S.cur.m!=="crypto"&&S.cur.m!=="swap")||!S.live)return null;
+ try{const j=await fetchJSON(`https://www.okx.com/api/v5/market/books?instId=${instOf(S.cur)}&sz=5`,5000,2);return j.data?.[0]||null}catch(e){return null}}
 async function renderBook(){const a=S.cur;const b=await fetchBook();if(a!==S.cur)return;S._book=b;$("bookDesk").innerHTML=bookHTML(b);bindBook($("bookDesk"))}
 function bindBook(el){el.querySelectorAll("[data-price]").forEach(b=>b.onclick=()=>{const inp=$("limitPrice");if(inp){inp.value=(+b.dataset.price).toFixed(4);toast("已填入限价")}else openOrder("buy",+b.dataset.price)})}
 function openSheet(html){$("sheet").innerHTML=html;$("mask").classList.add("on");$("sheet").classList.add("on")}
@@ -629,7 +644,17 @@ function gates(side,amt,sl,tp,price){const stale=Date.now()-S.updated>90000;
  ...(side==="buy"?[["止损必填且低于现价",sl>0&&sl<price],["止盈必填且盈亏比≥2",tp>price&&rr>=2],
  ["单笔最大亏损≤总资金1%（"+fmt(riskCap(),2)+"U）",amt*slPct/100<=riskCap()]]:[]),
  ["非重复提交",!S._busy]]}
-function openOrder(side,limit){if(!requireLogin())return;const q=S.quotes[S.cur.id],sc=curScore()??50;
+function openOrder(side,limit){if(S.cur.m==="swap"){const q=S.quotes[S.cur.id]||{price:S.cur.seed};
+ openSheet(`<h3 class="${side==="buy"?"up":"down"}">${side==="buy"?"做多":"做空"} ${S.cur.name} <span class="ai-badge">OE合约演示</span></h3>
+ <div class="risk-note">演示样子 · 不真下单 · 永续合约杠杆有爆仓风险</div>
+ <div class="lbl">杠杆</div><div class="seg">${[1,3,5,10,20].map(x=>`<button data-lev="${x}" class="${x===3?"on":""}">${x}x</button>`).join("")}</div>
+ <div class="lbl">保证金（USDT）</div><input id="amt" type="number" value="100">
+ <div class="two"><div><div class="lbl">止盈价</div><input id="tp" type="number" placeholder="可选"></div><div><div class="lbl">止损价</div><input id="sl" type="number" placeholder="可选"></div></div>
+ <div class="kv"><span>标记价约</span><b>${fmt(q.price)}</b></div><div class="kv"><span>方向</span><b>${side==="buy"?"做多":"做空"}</b></div>
+ <button class="primary" id="swapDemoBtn" style="margin-top:14px;background:${side==="buy"?"#d92d43":"#07996a"};color:#fff">演示${side==="buy"?"做多":"做空"}（不真下单）</button>`);
+ document.querySelectorAll("[data-lev]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-lev]").forEach(x=>x.classList.remove("on"));b.classList.add("on")});
+ $("swapDemoBtn").onclick=()=>{closeSheet();toast("演示单已记录样子，未真下单")};return}
+ if(!requireLogin())return;const q=S.quotes[S.cur.id],sc=curScore()??50;
  openSheet(`<h3 class="${side==="buy"?"up":"down"}">${side==="buy"?"买入":"卖出"} ${S.cur.name} <span class="ai-badge">AI ${sc}分</span></h3>
  <div class="risk-note">🔴 真实交易 · 真钱 · 客户自己的欧易API</div>
  <div class="seg"><button id="tMkt" class="${limit?"":"on"}">市价 ${fmt(q.price)}</button><button id="tLim" class="${limit?"on":""}">限价</button></div>
@@ -930,7 +955,7 @@ function renderAIBox(){$("aiBox").innerHTML=aiText();$("aiMini").innerHTML=`<h3 
 function renderAI(fromScores){if(!fromScores)loadScores();let h=`<h2>AI 推荐排行</h2><p class="sub">主流币 + A股（东财/腾讯备用源·同花顺槽位）+ 美股 · 打开自动批量评分 · 点任意标的去交易 · 无信号不下单</p>`;
  for(const m of Object.keys(MARKETS)){h+=`<h3>${MARKETS[m]}</h3>`;
   h+=ASSETS.filter(a=>a.m===m).map(a=>[a,scoreOf(a)]).sort((x,y)=>(y[1]??-1)-(x[1]??-1)).map(([a,s])=>{const q=S.quotes[a.id];
-   return`<button class="row" data-go="${a.id}"><div class="grow"><div class="t">${a.name}</div><div class="s">${a.m==="ashare"?"东方财富延时 · 只评分不下单 · 同花顺槽位待接":a.m==="us"?"东方财富美股延时 · 只评分不下单":"欧易公开行情 · 可真实下单"} · ${s==null?"评分加载中…":s>=60?"偏多":s<=40?"偏空":"中性"}</div></div>
+   return`<button class="row" data-go="${a.id}"><div class="grow"><div class="t">${a.name}</div><div class="s">${a.m==="ashare"?"东方财富延时 · 只评分不下单 · 同花顺槽位待接":a.m==="us"?"东方财富美股延时 · 只评分不下单" :a.m==="swap"?"欧易永续公开行情 · 演示不真下单":"欧易公开行情 · 可真实下单"} · ${s==null?"评分加载中…":s>=60?"偏多":s<=40?"偏空":"中性"}</div></div>
    <div style="text-align:right"><div>${q?fmt(q.price):"--"}</div><div class="${q&&q.chg>=0?"up":"down"}" style="font-size:12px">${q?(q.chg>=0?"+":"")+q.chg.toFixed(2)+"%":"待行情"}</div></div><div class="score">${s==null?"--":s+"分"}</div></button>`}).join("")}
  h+=funnelHTML()+councilHTML()+rulesHTML();
  h+=`<h3>新闻 · 东方财富快讯（北京时间）</h3><div class="panel" id="newsBox">新闻加载中…</div>
