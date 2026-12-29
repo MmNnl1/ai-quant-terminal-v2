@@ -107,6 +107,14 @@ input:focus,select:focus{outline:none;border-color:#4da3ff;box-shadow:0 0 0 2px 
  input,select{border-radius:8px}
  .news div{padding:8px 0}
 }
+/* 电脑版对版专业交易终端逻辑：数字等宽、焦点可见、hover 反馈、颜色只表方向 */
+body{font-variant-numeric:tabular-nums}
+button:focus-visible,input:focus-visible,select:focus-visible,.tabs span:focus-visible{outline:2px solid #4da3ff;outline-offset:1px}
+.tabs span{cursor:pointer;transition:background .15s,color .15s}
+.tabs span:hover{background:#1a2436;color:#fff}
+tr.coin{cursor:pointer}
+tr.coin:hover{background:#141c2a}
+.kv b{text-align:right}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 
 .viewpage{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;height:calc(100vh - 42px);overflow:auto}
