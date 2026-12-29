@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache"><meta name="quant-version" content="20261229-1952-real-only">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache"><meta name="quant-version" content="20261229-2017-gemloom-layout-own-code">
 <title>AI量化交易终端</title><style>
 *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}body{background:#070a10;color:#e8ecf3;font:14px/1.45 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input,select{font:inherit;color:#e8ecf3;background:#121826;border:1px solid #26314a;border-radius:10px;padding:11px 12px;width:100%;outline:none}input:focus{border-color:#f5c518}
@@ -158,7 +158,7 @@ body.desktop .right .panel:last-child{margin-bottom:0}
 body.desktop .right .panel{padding:10px 14px;margin-bottom:10px}
 body.desktop .right h3{font-size:14px;margin-bottom:4px}
 body.desktop .right .kv{padding:3px 0;font-size:13px}
-body.desktop .right #aiBox .src{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.desktop .right #aiBox .src{display:block;overflow:visible}
 body.desktop .right #aiAutoBox .src{max-height:52px!important}
 body.desktop .right .demo{padding:6px}
 body.desktop .right .book-row{padding:2.5px 8px;font-size:12.5px}
@@ -221,20 +221,92 @@ html,body{overflow-x:hidden}
  #bookBtn{display:block!important}
 }
 @media(min-width:821px){nav{display:none!important}}
+.funnel{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.funnel div{background:#101625;border:1px solid #1e2942;border-radius:10px;padding:8px 4px;text-align:center;font-size:11px;color:#8b96ab}.funnel b{display:block;font-size:16px;color:#f5c518}
+.council{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:820px){.council{grid-template-columns:1fr}.funnel{grid-template-columns:repeat(5,1fr)}}
+.role{background:#101625;border:1px solid #1e2942;border-radius:12px;padding:10px}.role .v{font-weight:800}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:6px 0}.chk input{width:18px;height:18px;flex:none}
+.stopbtn{background:#7a1020!important;color:#fff!important;border:1px solid #d92d43!important}
+select{width:100%;background:#0d1322;color:#e8ecf3;border:1px solid #26314a;border-radius:10px;padding:10px}
+
+/* our fix */ body{background:#070a10!important;background-image:none!important} header{position:relative;z-index:10} .card::before,.panel::before{display:none!important} #simBar{background:#13251a;border:1px solid #1f6b45;color:#b7f0cf;padding:8px 12px;font-size:13px;text-align:center} .batch{display:grid;grid-template-columns:1fr 1fr;gap:8px} @media(max-width:820px){.batch{grid-template-columns:1fr}}</style><style>
+/* 注册登录页：按公开页面窄栏布局流程自写，浅蓝灰底、无卡片；品牌文案代码均为本项目自己的。 */
+#login{min-height:100dvh;display:flex;justify-content:center;padding:42px 22px calc(34px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#dbe7f5 0%,#e8eef6 42%,#f4f6fa 100%);color:#17233b}
+.login-wrap{width:min(380px,100%)}
+.login-brand{text-align:center;margin:6px 0 30px}
+.login-mark{width:58px;height:58px;margin:0 auto 14px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#2f7bff,#1557d6);color:#fff;font-size:30px;font-weight:900;box-shadow:0 12px 28px rgba(37,99,235,.28)}
+.login-brand h1{font-size:28px;line-height:1.2;margin:0;color:#14213d;letter-spacing:.5px}.login-brand h1 b{color:#1763e6}
+.login-brand p{color:#71809a;font-size:14px;margin:8px 0 0}
+#login .field{margin-bottom:16px}#login .field label{display:block;font-size:14px;font-weight:700;color:#263650;margin:0 0 8px 2px}
+#login input[type=email],#login input[type=password],#login input[type=text]{width:100%;min-height:52px;font-size:16px;color:#17233b;background:rgba(255,255,255,.92);border:1px solid #cbd6e6;border-radius:12px;padding:13px 15px;box-shadow:0 1px 2px rgba(30,50,90,.04)}
+#login input::placeholder{color:#9aa8bd}#login input:focus{border-color:#2f7bff;box-shadow:0 0 0 3px rgba(47,123,255,.16);background:#fff}
+#login input.bad{border-color:#e5484d!important}
+#login .pwd-wrap{position:relative}#login .pwd-wrap input{padding-right:66px}
+#login .pwd-eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:52px;height:40px;font-size:13px;color:#1763e6;font-weight:700}
+#login .caps{color:#b7791f;font-size:12px;min-height:0;margin-top:5px}
+#login .login-row{display:flex;align-items:center;justify-content:space-between;margin:-3px 0 14px;font-size:13px;color:#71809a}
+#login .login-row label{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:36px}
+#login .login-row input{width:17px;height:17px;accent-color:#1763e6;padding:0}
+#login .login-row button{color:#1763e6;font-size:13px;min-height:36px}
+#login .err{min-height:22px;margin:2px 0 8px;color:#d92d43;font-size:13px;line-height:1.5}
+.login-go{width:100%;min-height:54px;border-radius:12px;background:linear-gradient(180deg,#2f7bff,#1763e6);color:#fff;font-size:17px;font-weight:800;box-shadow:0 10px 24px rgba(37,99,235,.26)}
+.login-go:active{transform:translateY(1px)}.login-go:disabled{opacity:.58;cursor:wait}
+.auth-switch{text-align:center;color:#71809a;font-size:14px;margin:20px 0 0}.auth-switch button{color:#1763e6;font-weight:800;font-size:14px;padding:4px 2px}
+.auth-divider{display:flex;align-items:center;gap:14px;color:#93a2b8;font-size:12px;margin:26px 0 18px}.auth-divider:before,.auth-divider:after{content:"";flex:1;height:1px;background:#cbd6e6}
+.social-row{display:flex;justify-content:center;gap:22px}
+.social-row button{width:52px;height:52px;border-radius:50%;background:#fff;border:1px solid #d7e0ee;color:#263650;font-size:20px;font-weight:900;box-shadow:0 6px 18px rgba(30,50,90,.10);display:grid;place-items:center}
+.social-row button:active{transform:scale(.97)}.social-row .g{color:#4285f4}.social-row .f{color:#1877f2;font-family:Arial,sans-serif}.social-row .tg{color:#229ed9;font-size:22px}
+.code-row{display:flex;gap:10px}.code-row input{flex:1;min-width:0;letter-spacing:3px;text-align:center;font-weight:800}
+.code-row button{flex:none;min-width:118px;min-height:52px;padding:0 14px;border-radius:12px;border:1px solid #9ec2ff;background:#eaf2ff;color:#1763e6;font-weight:800;font-size:15px;cursor:pointer}
+.code-row button:disabled{opacity:.58;cursor:wait}
+.code-note,.invite-note{font-size:12px;line-height:1.65;color:#71809a;margin-top:7px}.code-note b,.invite-note b{color:#1763e6}
+.invite-claim{color:#1763e6;font-weight:800;font-size:13px;padding:6px 0 0}
+.risk-row{display:flex;gap:9px;align-items:flex-start;margin:2px 0 14px;font-size:12.5px;line-height:1.55;color:#5f708d;cursor:pointer}
+.risk-row[hidden]{display:none}.risk-row input{width:18px;height:18px;flex:none;margin-top:1px;accent-color:#1763e6}
+.login-foot{text-align:center;color:#93a2b8;font-size:12px;line-height:1.75;margin-top:24px}
+.reg-only[hidden],.login-only[hidden]{display:none!important}
+@media(max-width:420px){#login{padding-top:30px}.login-brand{margin-bottom:24px}.login-brand h1{font-size:26px}.code-row button{min-width:108px;padding:0 10px}}
+@media(min-width:821px){#login{padding-top:64px}}
+
+/* 20261229 全页对齐：窄栏居中/同宽/同高/不重叠不截断 */
+html,body{max-width:100%;overflow-x:hidden}
+#login{width:100%;align-items:flex-start;box-sizing:border-box}
+.login-wrap{margin:0 auto;min-width:0}
+#login form,#login .field,#login .login-row,#login .err,.login-go,.auth-switch,.auth-divider,.social-row,.login-foot{width:100%;box-sizing:border-box}
+#login .field label{margin-left:0;text-align:left}
+#login input[type=email],#login input[type=password],#login input[type=text]{display:block;height:52px}
+.code-row{align-items:stretch;width:100%}
+.code-row input{width:auto!important;height:52px}
+.code-row button{width:118px;height:52px;white-space:nowrap;text-align:center}
+.invite-claim{display:block;text-align:left}
+.risk-row{width:100%;box-sizing:border-box;text-align:left}
+.login-brand,.auth-switch,.login-foot{text-align:center}
+header{width:100%;box-sizing:border-box}
+header .markets{min-width:0}
+main,.view,.scroll,.card,.panel,.row{box-sizing:border-box;max-width:100%}
+.price-row{min-width:0}.price-left{flex:1;min-width:0}.grid{flex:none}
+.index3 div{text-overflow:ellipsis}
+.trade-btns button{min-width:0}
+@media(max-width:420px){#login{padding-left:22px;padding-right:22px}.code-row button{width:112px;min-width:112px;font-size:14px;padding:0 8px}}
+@media(max-width:820px){header .logo{flex:none}.markets{overflow:hidden}.markets button{padding:5px 6px}}
 </style></head><body class="mobile">
-<div id="login"><div class="login-card">
-<h1>AI量化<b>交易终端</b></h1><p>登录后进入交易页 · 密钥只存本机，永不上传</p>
-<div class="tabs"><button id="tabLogin" class="on">登录</button><button id="tabReg">注册</button></div>
-<div class="field"><label for="email">邮箱</label><input id="email" type="email" inputmode="email" placeholder="请输入邮箱，如 name@example.com" autocomplete="email" autocapitalize="none" spellcheck="false"></div>
-<div class="field"><label for="pwd">密码</label><div class="pwd-wrap"><input id="pwd" type="password" placeholder="请输入密码（至少6位）" autocomplete="current-password"><button class="pwd-eye" id="pwdEye" type="button" aria-label="显示或隐藏密码">👁</button></div><div class="caps" id="capsHint"></div></div>
-<div class="login-row"><label><input type="checkbox" id="remember" checked>记住邮箱</label><button type="button" id="forgot">忘记密码？</button></div>
+<!-- 注册/登录布局流程参考公开页面窄栏结构；账号做法参考 MIT 开源 OpenTerminalUI 与 ATLAS。品牌、文案、代码均为本项目自写，未复制 Gemloom 代码文案。保留此署名。 -->
+<div id="login"><div class="login-wrap">
+<div class="login-brand"><div class="login-mark">Q</div><h1>量化<b>终端</b></h1><p>选币审查 · 风险先行 · 密钥只存本机</p></div>
+<form id="authForm" novalidate>
+<div class="field"><label for="username" id="usernameLabel">用户名或邮箱</label><input id="username" type="text" placeholder="请输入用户名或邮箱" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+<div class="field"><label for="pwd" id="pwdLabel">密码</label><div class="pwd-wrap"><input id="pwd" type="password" placeholder="请输入密码" autocomplete="current-password"><button class="pwd-eye" id="pwdEye" type="button" aria-label="显示或隐藏密码">显示</button></div><div class="caps" id="capsHint"></div></div>
+<div class="field reg-only" id="pwd2Field" hidden><label for="pwd2">确认密码</label><div class="pwd-wrap"><input id="pwd2" type="password" placeholder="再输入一次密码" autocomplete="new-password"><button class="pwd-eye" id="pwd2Eye" type="button" aria-label="显示或隐藏确认密码">显示</button></div></div>
+<div class="field reg-only" id="emailField" hidden><label for="email">邮箱</label><input id="email" type="email" inputmode="email" placeholder="请输入邮箱" autocomplete="email" autocapitalize="none" spellcheck="false"></div>
+<div class="field reg-only" id="codeField" hidden><label for="emailCode">邮箱验证码</label><div class="code-row"><input id="emailCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="请输入验证码"><button id="sendCode" type="button">获取验证码</button></div><p class="code-note" id="codeNote">演示样子：随便填验证码即可进入，不发邮件。</p></div>
+<div class="field reg-only" id="inviteField" hidden><label for="inviteCode">邀请码</label><input id="inviteCode" type="text" placeholder="请输入邀请码" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="invite-claim" id="claimInvite" type="button">没有邀请码？一键领取</button><p class="invite-note" id="inviteNote">演示样子：随便填邀请码即可进入。</p></div>
+<label class="risk-row reg-only" id="riskRow" hidden><input type="checkbox" id="riskAck"><span>我知道不托管资金、不保证盈利；真钱下单前还要本人填 Key 并二次确认。</span></label>
+<div class="login-row login-only" id="loginRow"><label><input type="checkbox" id="remember" checked>记住账号</label><button type="button" id="forgot">忘记密码？</button></div>
 <div class="err" id="loginErr" role="alert"></div>
-<button class="primary" id="loginBtn">登录进入终端</button>
-<p style="margin:12px 0 0;font-size:13px;text-align:center;color:#f5c518">真实交易版 · 登录后在设置填自己的欧易API（只存本机）</p>
-<div class="login-feats">
-<div><b>真行情</b>欧易实时 · 东财延时</div><div><b>AI 老交易员</b>评分与风控闸门</div>
-<div><b>A股 / 美股</b>英伟达 · 美光 · SOXL</div><div><b>密钥只存本机</b>永不上传永不外发</div></div>
-<p style="margin:14px 0 0;font-size:12px;text-align:center">不保证盈利 · 真钱交易盈亏自负</p>
+<button class="login-go" id="loginBtn" type="submit">登录</button>
+</form>
+<p class="auth-switch" id="authSwitch">没有账号？<button id="goReg" type="button">注册</button></p>
+<div class="login-only" id="socialBox"><div class="auth-divider">其他登录方式</div><div class="social-row"><button class="g" type="button" data-social="Google" aria-label="Google 登录">G</button><button class="f" type="button" data-social="Facebook" aria-label="Facebook 登录">f</button><button class="tg" type="button" data-social="Telegram" aria-label="Telegram 登录">✈</button></div></div>
+<p class="login-foot" id="loginFoot">演示样子 · 随便填账号密码即可进入<br>不保证盈利，真钱盈亏自负</p>
 </div></div>
 
 <div id="app">
@@ -242,7 +314,7 @@ html,body{overflow-x:hidden}
 <div class="dnav" id="dnav"></div>
 <div class="markets" id="markets"></div>
 <button class="icon" id="refresh" title="刷新行情">↻</button></header>
-<main>
+<div id="simBar">模拟模式 · 100U · 未连接欧易账户 · 无密钥不下单 · 真钱需本人填Key并二次确认</div><main>
 <section class="view on" id="view-trade">
  <div class="left"><div class="symbols" id="symbols"></div><div class="panel" id="aiMini" style="display:none"></div></div>
  <div class="center">
@@ -291,25 +363,88 @@ const ASSETS=[
  {id:"000001",m:"ashare",name:"上证指数",secid:"1.000001",tq:"sh000001",seed:3376},{id:"399001",m:"ashare",name:"深证成指",secid:"0.399001",tq:"sz399001",seed:10682},{id:"600519",m:"ashare",name:"贵州茅台",secid:"1.600519",tq:"sh600519",seed:1468},{id:"000858",m:"ashare",name:"五粮液",secid:"0.000858",tq:"sz000858",seed:132.5},{id:"300750",m:"ashare",name:"宁德时代",secid:"0.300750",tq:"sz300750",seed:262},
  {id:"NVDA",m:"us",name:"英伟达 NVDA",secid:"105.NVDA",tq:"usNVDA.OQ",seed:141.85},{id:"MU",m:"us",name:"美光 MU",secid:"105.MU",tq:"usMU.OQ",seed:102.4},{id:"SOXL",m:"us",name:"三倍半导体 SOXL",secid:"107.SOXL",tq:"usSOXL.AM",seed:31.6},{id:"AAPL",m:"us",name:"苹果 AAPL",secid:"105.AAPL",tq:"usAAPL.OQ",seed:232},{id:"TSLA",m:"us",name:"特斯拉 TSLA",secid:"105.TSLA",tq:"usTSLA.OQ",seed:342}];
 const PERIODS=[["1m","分时"],["5m","5分"],["10m","10分"],["15m","15分"],["1H","1时"],["4H","4时"],["1D","日K"]];
-let S={market:"crypto",cur:ASSETS[0],period:"10m",view:"trade",mode:"real",live:false,updated:0,candles:[],quotes:{},scores:{},scoresAt:0,_scoring:false,orders:JSON.parse(localStorage.getItem("q_orders")||"[]"),pos:JSON.parse(localStorage.getItem("q_pos")||"{}"),cash:+(localStorage.getItem("q_cash")||10000)};
+let S={market:"crypto",cur:ASSETS[0],period:"10m",view:"trade",mode:"real",live:false,updated:0,candles:[],quotes:{},scores:{},scoresAt:0,_scoring:false,orders:JSON.parse(localStorage.getItem("q_orders")||"[]"),pos:JSON.parse(localStorage.getItem("q_pos")||"{}"),cash:+(localStorage.getItem("q_cash")||10000),funnel:null,council:null};
+let GUIDE=JSON.parse(localStorage.getItem("q_guide")||"null")||{done:false,ex:"okx",capital:1000,maxAmt:10,tier:"稳健"};
+let KEYCHK=JSON.parse(localStorage.getItem("q_key_check")||"null")||{noWithdraw:false,ip:false,spotOnly:false,protect:true};
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2600)}
-async function hash(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("q:"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+/* 本机账号：PBKDF2-SHA256 加盐哈希，旧 SHA-256 账号登录成功后自动升级 */
+const AUTH_ITER=600000;
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+function safeJSON(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v??d}catch(e){return d}}
+async function pbkdf2(pw,saltB64,iter){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+ const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:unb64(saltB64),iterations:iter,hash:"SHA-256"},key,256);return b64(bits)}
+async function legacyHash(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("q:"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function ctEq(a,b){a=String(a||"");b=String(b||"");let d=a.length^b.length;for(let i=0;i<Math.max(a.length,b.length);i++)d|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);return d===0}
+async function makeAccount(pw){const salt=b64(crypto.getRandomValues(new Uint8Array(16)));
+ return{v:2,algo:"PBKDF2-SHA256",salt,iter:AUTH_ITER,h:await pbkdf2(pw,salt,AUTH_ITER),created:Date.now()}}
+async function verifyAccount(acc,pw){if(!acc)return false;
+ if(acc.v===2&&acc.salt)return ctEq(await pbkdf2(pw,acc.salt,acc.iter||AUTH_ITER),acc.h);
+ return ctEq(await legacyHash(pw),acc.h)}
+function session(){const s=safeJSON("quant_session",null);return s&&(s.email||s.username)&&s.expiresAt>Date.now()?s:null}
+function requireLogin(){if(session())return true;toast("未登录不能下单，先登录");$("app").style.display="none";$("login").style.display="flex";return false}
 let reg=false;
-$("tabLogin").onclick=()=>{reg=false;$("tabLogin").classList.add("on");$("tabReg").classList.remove("on");$("loginBtn").textContent="登录进入终端"};
-$("tabReg").onclick=()=>{reg=true;$("tabReg").classList.add("on");$("tabLogin").classList.remove("on");$("loginBtn").textContent="注册并进入终端"};
-$("pwdEye").onclick=()=>{const i=$("pwd");i.type=i.type==="password"?"text":"password";$("pwdEye").textContent=i.type==="password"?"👁":"🙈";i.focus()};
-$("forgot").onclick=()=>{$("loginErr").textContent="本机账户无邮箱找回：记得密码直接登录；忘了就点注册用新邮箱重新注册"};
+function accountEntries(){return Object.entries(safeJSON("quant_accounts",{}))}
+function findAccount(id){const key=String(id||"").trim().toLowerCase();if(!key)return null;
+ for(const [k,acc] of accountEntries()){if(k.toLowerCase()===key||String(acc?.email||"").toLowerCase()===key||String(acc?.username||"").toLowerCase()===key)return{key:k,acc}}return null}
+function setAuthMode(r){reg=r;
+ document.querySelectorAll(".reg-only").forEach(e=>e.hidden=!r);
+ document.querySelectorAll(".login-only").forEach(e=>e.hidden=r);
+ $("usernameLabel").textContent=r?"用户名":"用户名或邮箱";
+ $("username").placeholder=r?"3-20位字母、数字、下划线或中文":"请输入用户名或邮箱";
+ $("username").autocomplete=r?"username":"username";
+ $("pwdLabel").textContent=r?"设置密码":"密码";
+ $("pwd").placeholder=r?"至少8位":"请输入密码";$("pwd").autocomplete=r?"new-password":"current-password";
+ $("loginBtn").textContent=r?"注册并开始":"登录";
+ $("authSwitch").innerHTML=r?'已有账号？<button id="goLogin" type="button">去登录</button>':'没有账号？<button id="goReg" type="button">注册</button>';
+ const sw=$(r?"goLogin":"goReg");if(sw)sw.onclick=()=>setAuthMode(!r);
+ $("loginFoot").innerHTML=r?"演示样子 · 随便填账号、密码、验证码、邀请码即可进入<br>不保证盈利，真钱盈亏自负":"演示样子 · 随便填账号密码即可进入<br>不保证盈利，真钱盈亏自负";
+ $("loginErr").textContent=""}
+function togglePwd(id,btn){const i=$(id);i.type=i.type==="password"?"text":"password";$(btn).textContent=i.type==="password"?"显示":"隐藏";i.focus()}
+$("pwdEye").onclick=()=>togglePwd("pwd","pwdEye");
+$("pwd2Eye").onclick=()=>togglePwd("pwd2","pwd2Eye");
+$("forgot").onclick=()=>demoEnter();
 $("pwd").addEventListener("keyup",e=>{$("capsHint").textContent=e.getModifierState&&e.getModifierState("CapsLock")?"大写锁定已开，注意密码大小写":""});
-["email","pwd"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()}));
-$("email").addEventListener("input",()=>$("email").classList.remove("bad"));
-$("loginBtn").onclick=async()=>{const em=$("email").value.trim().toLowerCase(),pw=$("pwd").value;
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$("email").classList.add("bad");$("email").focus();return $("loginErr").textContent="邮箱格式不对，请检查 @ 和域名"}
- if(pw.length<6)return $("loginErr").textContent="密码至少6位";
- const acc=JSON.parse(localStorage.getItem("quant_accounts")||"{}"),h=await hash(pw);
- if(reg){if(acc[em])return $("loginErr").textContent="该邮箱已注册，请直接登录";acc[em]={h};localStorage.setItem("quant_accounts",JSON.stringify(acc))}
- else if(!acc[em]||acc[em].h!==h)return $("loginErr").textContent="邮箱或密码不对（新用户先注册）";
- if($("remember").checked)localStorage.setItem("quant_remember_email",em);else localStorage.removeItem("quant_remember_email");localStorage.setItem("quant_session",JSON.stringify({email:em,expiresAt:Date.now()+7*864e5}));enter()};
-function enter(){$("login").style.display="none";$("app").style.display="flex";buildChrome();loadAll();setInterval(()=>{if(S.view==="trade")loadQuote(S.cur,true)},30000)}
+["username","email","inviteCode"].forEach(id=>$(id).addEventListener("input",()=>$(id).classList.remove("bad")));
+document.querySelectorAll("[data-social]").forEach(b=>b.onclick=()=>demoEnter(b.dataset.social));
+$("claimInvite").onclick=()=>{let code=localStorage.getItem("quant_demo_invite");
+ if(!code){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";code="QT-"+[...crypto.getRandomValues(new Uint8Array(6))].map(x=>chars[x%chars.length]).join("");localStorage.setItem("quant_demo_invite",code)}
+ $("inviteCode").value=code;$("inviteCode").classList.remove("bad");
+ $("inviteNote").innerHTML="<b>本地演示邀请码已领取并填入：</b>"+code+"。正式邀请校验需接后端。";$("loginErr").textContent=""};
+
+/* 邮箱验证码：真发邮件必须走后端 SMTP/邮件服务（前端不能安全保存 SMTP 密码）。
+   部署时填 EMAIL_CODE_API_URL（后端接口 POST {email} -> {ok:true}）；
+   留空 = 本地演示模式：本机生成 6 位码并明确标注演示，绝不假装已发到邮箱。 */
+const EMAIL_CODE_API_URL=""; /* 例: "https://你的后端/api/email-code" */
+const EMAIL_CODE_VERIFY_URL=""; /* 可选后端校验接口 POST {email,code}->{ok:true}；留空则本地校验演示码 */
+let codeState=null,codeTimer=null;
+function validEmail(em){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)}
+function startCodeCountdown(sec){const b=$("sendCode");clearInterval(codeTimer);let left=sec;
+ const tick=()=>{if(left<=0){clearInterval(codeTimer);b.disabled=false;b.textContent="重新获取";return}
+  b.disabled=true;b.textContent=left+"秒后重发";left--};tick();codeTimer=setInterval(tick,1000)}
+$("sendCode").onclick=()=>{const code=String(Math.floor(100000+Math.random()*900000));$("emailCode").value=code;$("codeNote").innerHTML="<b>演示验证码：</b>"+code+"（随便填也能进）";$("loginErr").textContent="";startCodeCountdown(60)};
+async function verifyEmailCode(em){
+ const input=$("emailCode").value.trim();
+ if(!/^\d{6}$/.test(input))return "请输入6位邮箱验证码";
+ if(!codeState||codeState.email!==em)return "先点获取验证码，再填码注册";
+ if(Date.now()>codeState.expiresAt)return "验证码已过期，请重新获取";
+ if(codeState.tries>=5)return "验证码输错太多次，请重新获取";
+ if(EMAIL_CODE_VERIFY_URL){
+  try{const r=await fetch(EMAIL_CODE_VERIFY_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em,code:input})});
+   const d=await r.json().catch(()=>({}));if(r.ok&&d.ok!==false)return "";
+   codeState.tries++;return "验证码不对，请检查邮箱里的6位码"}catch(e){return "验证码校验失败：后端未接通"}}
+ if(!ctEq(input,codeState.code)){codeState.tries++;return "验证码不对（演示码看上方提示）"}
+ return ""}
+function demoEnter(name){
+ const username=($("username").value.trim()||name||"演示用户");
+ const em=($("email")?.value.trim()||"demo@paper");
+ try{localStorage.setItem("quant_remember_email",username);
+ localStorage.setItem("quant_session",JSON.stringify({username,email:em,id:"demo-"+Date.now(),expiresAt:Date.now()+7*864e5,demo:true}))}catch(e){}
+ $("loginErr").textContent="";enter();
+}
+$("authForm").addEventListener("submit",e=>{e.preventDefault();demoEnter()});
+setAuthMode(false);
+function enter(){if(!session())return;$("login").style.display="none";$("app").style.display="flex";buildChrome();loadAll();if(!GUIDE.done)setTimeout(openGuide,600);setInterval(()=>{if(S.view==="trade")loadQuote(S.cur,true)},30000)}
 /* chrome */
 const VIEWS=[["trade","▦","交易"],["board","◧","看板"],["ai","✦","AI"],["set","⚙","设置"]];
 function buildChrome(){
@@ -376,7 +511,7 @@ async function loadQuote(a,silent){if(a===S.cur)return loadCandles();
 async function loadCryptoCards(){try{const j=await fetchJSON("https://www.okx.com/api/v5/market/tickers?instType=SPOT",7000,2);
  for(const a of ASSETS.filter(x=>x.m==="crypto")){const d=j.data.find(x=>x.instId===a.id+"-USDT");if(d&&a!==S.cur)S.quotes[a.id]={price:+d.last,chg:(d.last/d.open24h-1)*100,chgAbs:d.last-d.open24h,high:+d.high24h,low:+d.low24h,open:+d.open24h,vol:+d.vol24h,live:true}}
  renderSymbols();renderIndex()}catch(e){console.warn("tickers fail",e)}}
-async function loadAll(){renderSymbols();await loadCandles();loadCryptoCards();(async()=>{for(const a of ASSETS.filter(x=>x!==S.cur&&x.m!=="crypto"))await loadQuote(a,true)})();loadScores();evalRules();setTimeout(evalRules,5000)}
+async function loadAll(){renderSymbols();await loadCandles();loadCryptoCards();(async()=>{for(const a of ASSETS.filter(x=>x!==S.cur&&x.m!=="crypto"))await loadQuote(a,true)})();loadScores();loadFunnel();evalRules();setTimeout(evalRules,5000)}
 function aiScore(cs){if(!cs||cs.length<25)return 50;const c=cs.map(k=>k.c),ma=n=>c.slice(-n).reduce((s,x)=>s+x,0)/n;
  let g=0,l=0;for(let i=c.length-14;i<c.length;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}const rsi=l?100-100/(1+g/l):70;
  let s=50+(c[c.length-1]/ma(20)-1)*900+(ma(5)/ma(20)-1)*700+(rsi-50)*.35;return Math.max(5,Math.min(95,Math.round(s)))}
@@ -402,7 +537,7 @@ async function loadScores(force){if(S._scoring)return;if(!force&&Date.now()-S.sc
  S._scoring=true;const queue=ASSETS.slice();let done=0;
  const worker=async()=>{while(queue.length){const a=queue.shift();
   try{if(a.m!=="crypto")await new Promise(r=>setTimeout(r,250));const cs=await fetchCandlesFor(a);if(cs.length>=25){S.scores[a.id]=aiScore(cs);
-   if(!S.quotes[a.id]){const q=quoteFrom(a,cs),pv=cs[cs.length-2];if(pv){q.chg=(q.price/pv.c-1)*100;q.chgAbs=q.price-pv.c}S.quotes[a.id]=q;S.quotes[a.id].live=true}}}catch(e){/* 失败不编分，保留 -- */}
+   if(!S.quotes[a.id]&&a.m!=='crypto'){const q=quoteFrom(a,cs),pv=cs[cs.length-2];if(pv){q.chg=(q.price/pv.c-1)*100;q.chgAbs=q.price-pv.c}S.quotes[a.id]=q;S.quotes[a.id].live=true}}}catch(e){/* 失败不编分，保留 -- */}
   done++;if(done%4===0||done===ASSETS.length){renderIndex();renderAIBox();refreshBadge();if(S.view==="ai"){const sc=$("aiPage").scrollTop;renderAI(true);$("aiPage").scrollTop=sc}}}}
  await Promise.all([worker(),worker()]);
  for(const a of ASSETS){if(S.scores[a.id]!=null)continue;
@@ -423,9 +558,12 @@ function renderQuote(src,a=S.cur){const q=S.quotes[a.id];
  $("grid").innerHTML=`<span>最高 <b>${fmt(q.high)}</b></span><span>最低 <b>${fmt(q.low)}</b></span><span>今开 <b>${fmt(q.open)}</b></span><span>成交量 <b>${fmt(q.vol,0)}</b></span>`;
  const c=S.candles.map(k=>k.c),ma=n=>(c.slice(-n).reduce((s,x)=>s+x,0)/n);
  $("maVal").textContent=`${fmt(ma(5))} / ${fmt(ma(10))} / ${fmt(ma(20))}`;renderSymbols()}
-function renderIndex(){const picks=ASSETS.filter(a=>a.m===S.market).slice(0,3);
- $("index3").innerHTML=picks.map(a=>{const s=scoreOf(a),q=S.quotes[a.id];
-  return`<div><b>${a.m==="crypto"?a.id:a.name}</b> ${s==null?(q?fmt(q.price):"待行情"):s+"分· "+(s>=60?'<span class="up">偏多</span>':s<=40?'<span class="down">偏空</span>':"中性")}</div>`}).join("")}
+function renderIndex(){const picks=ASSETS.filter(a=>a.m===S.market).slice(0,3),box=$("index3");
+ if(box.dataset.m!==S.market||box.children.length!==3){box.dataset.m=S.market;box.innerHTML=picks.map(()=>`<div><b></b> <span></span></div>`).join("")}
+ picks.forEach((a,i)=>{const s=scoreOf(a),q=S.quotes[a.id],el=box.children[i];
+  el.querySelector("b").textContent=a.m==="crypto"?a.id:a.name;
+  const sp=el.querySelector("span");sp.textContent=s==null?(q?fmt(q.price):"待行情"):s+"分· "+(s>=60?"偏多":s<=40?"偏空":"中性");
+  sp.className=s!=null&&s>=60?"up":s!=null&&s<=40?"down":""})}
 function draw(){const cv=$("chart"),w=cv.parentElement;if(!w.clientWidth)return;const dpr=devicePixelRatio||1;
  cv.width=w.clientWidth*dpr;cv.height=w.clientHeight*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
  const W=w.clientWidth,H=w.clientHeight,cs=S.candles;if(!cs.length)return;
@@ -454,7 +592,7 @@ async function okxReq(method,path,bodyObj){const k=okxKeys();if(!k?.key||!k?.sec
  const j=await r.json().catch(()=>({}));if(j.code!=="0")throw new Error("欧易返回 "+(j.code||r.status)+" "+(j.msg||j.data?.[0]?.sMsg||""));return j}
 async function okxBalance(ccy){const j=await okxReq("GET","/api/v5/account/balance"+(ccy?"?ccy="+ccy:""));
  const d=j.data?.[0]?.details||[];return d.map(x=>({ccy:x.ccy,avail:+x.availBal,eq:+x.eqUsd}))}
-async function okxOrder(side,a,amt,limitPrice){if(a.m!=="crypto")throw new Error("真实下单目前只接欧易现货（虚拟货币）；A股/美股真实通道待券商API");
+async function okxOrder(side,a,amt,limitPrice){if(!session())throw new Error("未登录不能下单，先登录");if(a.m!=="crypto")throw new Error("真实下单目前只接欧易现货（虚拟货币）；A股/美股真实通道待券商API");
  const body={instId:a.id+"-USDT",tdMode:"cash",side,ordType:limitPrice?"limit":"market",clOrdId:"q"+Date.now()};
  if(limitPrice){body.px=String(limitPrice);body.sz=(amt/limitPrice).toFixed(6)}else{body.sz=String(amt);body.tgtCcy="quote_ccy"}
  const j=await okxReq("POST","/api/v5/trade/order",body);return j.data?.[0]||{}}
@@ -479,25 +617,34 @@ function openSheet(html){$("sheet").innerHTML=html;$("mask").classList.add("on")
 function closeSheet(){$("mask").classList.remove("on");$("sheet").classList.remove("on")}
 $("mask").onclick=closeSheet;
 $("bookBtn").onclick=async()=>{const b=S._book||await fetchBook();openSheet(`<h3>${S.cur.name} 盘口深度</h3><div id="bookSheet">${bookHTML(b)}</div><p class="src">点任意价格填入限价单</p>`);bindBook($("bookSheet"))};
-function gates(side,amt){const stale=Date.now()-S.updated>90000;
+function riskCap(){return Math.max(1,(GUIDE.capital||1000)*0.01)}
+function gates(side,amt,sl,tp,price){const stale=Date.now()-S.updated>90000;
  const ban=side==="buy"?ruleBanLong(S.cur):null;
- return[["老交易员风控否决"+(ban?"："+ban:""),!ban],["行情新鲜（≤90秒）",!stale&&S.live],["真实通道：欧易现货虚拟货币",S.cur.m==="crypto"],["已填自己的欧易API（只存本机）",!!okxKeys()],["单笔金额 1–10000 USDT",amt>=1&&amt<=10000],["非重复提交",!S._busy]]}
-function openOrder(side,limit){const q=S.quotes[S.cur.id],sc=curScore()??50;
+ const slPct=side==="buy"&&sl&&price?(price-sl)/price*100:0,tpPct=side==="buy"&&tp&&price?(tp-price)/price*100:0;
+ const rr=slPct>0&&tpPct>0?tpPct/slPct:0;
+ return[["老交易员风控否决"+(ban?"："+ban:""),!ban],["行情新鲜（≤90秒）",!stale&&S.live],
+ ["真实通道：欧易现货虚拟货币（A股/美股只评分）",S.cur.m==="crypto"],
+ ["已填自己的欧易API（只存本机）",!!okxKeys()],
+ ["单笔金额 1–"+(GUIDE.maxAmt||10)+" USDT（引导上限）",amt>=1&&amt<=(GUIDE.maxAmt||10)],
+ ...(side==="buy"?[["止损必填且低于现价",sl>0&&sl<price],["止盈必填且盈亏比≥2",tp>price&&rr>=2],
+ ["单笔最大亏损≤总资金1%（"+fmt(riskCap(),2)+"U）",amt*slPct/100<=riskCap()]]:[]),
+ ["非重复提交",!S._busy]]}
+function openOrder(side,limit){if(!requireLogin())return;const q=S.quotes[S.cur.id],sc=curScore()??50;
  openSheet(`<h3 class="${side==="buy"?"up":"down"}">${side==="buy"?"买入":"卖出"} ${S.cur.name} <span class="ai-badge">AI ${sc}分</span></h3>
  <div class="risk-note">🔴 真实交易 · 真钱 · 客户自己的欧易API</div>
  <div class="seg"><button id="tMkt" class="${limit?"":"on"}">市价 ${fmt(q.price)}</button><button id="tLim" class="${limit?"on":""}">限价</button></div>
  <div id="limitWrap" style="display:${limit?"block":"none"}"><div class="lbl">限价（可点下方盘口填入）</div><input id="limitPrice" type="number" value="${limit||q.price}"></div>
  <div class="lbl">金额（USDT）· 真实账户</div><input id="amt" type="number" value="10">
- <div class="pcts">${[10,25,50,100].map(p=>`<button data-p="${p}">${p}U</button>`).join("")}</div>
- <div class="two"><div><div class="lbl">止盈价（可选）</div><input id="tp" type="number" placeholder="不填不设"></div>
- <div><div class="lbl">止损价（可选）</div><input id="sl" type="number" placeholder="建议必填"></div></div>
- <h3 style="margin-top:16px">风控闸门</h3><div id="gateBox"></div>
+ <div class="pcts">${[2,5,10].filter(p=>p<=(GUIDE.maxAmt||10)).map(p=>`<button data-p="${p}">${p}U</button>`).join("")}</div>
+ <div class="two"><div><div class="lbl">止盈价（买入必填·盈亏比≥2）</div><input id="tp" type="number" placeholder="必填"></div>
+ <div><div class="lbl">止损价（买入必填）</div><input id="sl" type="number" placeholder="必填，低于现价"></div></div>
+ <div class="lbl">退出计划</div><select id="plan"><option value="batch">分批止盈：+6%卖1/3，+12%卖1/3，余仓跟踪止盈</option><option value="once">一次止盈：到止盈价全卖</option><option value="trail">跟踪止盈：自高点回落3%卖出</option></select><h3 style="margin-top:16px">风控闸门</h3><div id="gateBox"></div>
  <div id="bookIn" style="margin-top:10px">${bookHTML(S._book)}</div>
  <button class="primary" id="confirmBtn" style="margin-top:14px;background:${side==="buy"?"#d92d43":"#07996a"};color:#fff">复核并确认${side==="buy"?"买入":"卖出"}</button>
  <p class="src" style="text-align:center;margin-top:8px">真实交易需先在设置填自己的交易所 API；本页不接收、不上传密钥</p>`);
  bindBook($("bookIn"));
- const upd=()=>{const amt=+$("amt").value||0;$("gateBox").innerHTML=gates(side,amt).map(([t,ok])=>`<div class="gate">${ok?"✅":"⛔"} ${t}</div>`).join("")};
- $("amt").oninput=upd;upd();
+ const upd=()=>{const amt=+$("amt").value||0,pr=limit?+$("limitPrice")?.value:q.price;$("gateBox").innerHTML=gates(side,amt,+$("sl")?.value,+$("tp")?.value,pr).map(([t,ok])=>`<div class="gate">${ok?"✅":"⛔"} ${t}</div>`).join("")};
+ ["amt","sl","tp","limitPrice"].forEach(id=>{const e=$(id);if(e)e.oninput=upd});upd();
  $("tMkt").onclick=()=>openOrder(side,0);$("tLim").onclick=()=>openOrder(side,q.price);
  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{$("amt").value=b.dataset.p;upd()});
  $("confirmBtn").onclick=()=>{const amt=+$("amt").value||0,price=limit?+$("limitPrice").value:q.price;
@@ -505,12 +652,12 @@ function openOrder(side,limit){const q=S.quotes[S.cur.id],sc=curScore()??50;
   if(amt<=0)return toast("金额要大于0");
   if(S.cur.m!=="crypto")return toast("真实下单只接欧易现货，先切虚拟货币");
   if(!okxKeys())return toast("先去设置填自己的欧易 API Key/Secret/Passphrase");
-  const bad=gates(side,amt).filter(g=>!g[1]);if(bad.length)return toast("风控拦截："+bad[0][0]);
-  openSheet(`<h3>二次确认 · 真实${side==="buy"?"买入":"卖出"}（真钱）</h3>
+  const bad=gates(side,amt,+$("sl")?.value,+$("tp")?.value,price).filter(g=>!g[1]);if(bad.length)return toast("风控拦截："+bad[0][0]);
+  S._ord={sl:+$("sl")?.value||0,tp:+$("tp")?.value||0,plan:$("plan")?.value||"batch"};openSheet(`<h3>二次确认 · 真实${side==="buy"?"买入":"卖出"}（真钱）</h3>
    <div class="kv"><span>标的</span><b>${S.cur.name}</b></div><div class="kv"><span>方向 / 类型</span><b>${side==="buy"?"买入":"卖出"} · ${limit?"限价":"市价"}</b></div>
    <div class="kv"><span>价格</span><b>${fmt(price)}</b></div><div class="kv"><span>金额</span><b>${fmt(amt,0)}</b></div>
    <div class="kv"><span>数量约</span><b>${fmt(amt/price,6)}</b></div><div class="kv"><span>预计费用(0.1%)</span><b>${fmt(amt*.001,2)}</b></div>
-   <div class="kv"><span>止盈 / 止损</span><b>${$("tp")?.value||"--"} / ${$("sl")?.value||"--"}</b></div>
+   <div class="kv"><span>止盈 / 止损</span><b>${S._ord.tp||"--"} / ${S._ord.sl||"--"} · ${S._ord.plan}</b></div>
    <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13px"><input type="checkbox" id="realAck" style="width:18px;height:18px;flex:none">我确认这是真实账户真钱下单，盈亏自负，API只存本机</label>
    <button class="primary" id="finalBtn" style="margin-top:14px">确认真实下单（真钱）</button>
    <button class="demo" onclick="closeSheet()">取消</button>`);
@@ -518,7 +665,7 @@ function openOrder(side,limit){const q=S.quotes[S.cur.id],sc=curScore()??50;
    if(!$("realAck")?.checked)return toast("先勾选真实下单确认");
    S._busy=true;$("finalBtn").textContent="真实下单提交中…";
    try{const o=await okxOrder(side,S.cur,amt,limit?price:0);
-    S.orders.unshift({t:Date.now(),sym:S.cur.name+"·真实",side,price,amt,qty:amt/price,ordId:o.ordId});localStorage.setItem("q_orders",JSON.stringify(S.orders.slice(0,50)));
+    S.orders.unshift({t:Date.now(),sym:S.cur.name+"·真实",side,price,amt,qty:amt/price,ordId:o.ordId,sl:S._ord.sl,tp:S._ord.tp,plan:S._ord.plan,hi:price,done:0});localStorage.setItem("q_orders",JSON.stringify(S.orders.slice(0,50)));
     closeSheet();toast("真实单已提交欧易 ordId "+(o.ordId||""))}catch(e){toast("真实下单失败："+e.message)}
    S._busy=false}};
 }
@@ -537,6 +684,15 @@ const RULE_DEFS=[
  {no:14,name:"市场广度背离否决",act:"BTC横盘±1%但广度跌占比≥60%且中位≤-0.8%→禁山寨多,BTC/ETH评分-1档",need:"本地6币广度"},
  {no:15,name:"企业买家停摆×低OI需求真空禁多",act:"企业买家4周均购买=0且OI30日分位<30且OI24h<0且SOPR8日均<1且MVRV<1→禁新开多,现货多减至50%以下",need:"买家披露+OI+SOPR/MVRV"},
  {no:16,name:"稳定币链间迁移背离降风险",act:"稳定币总供应24h<0且Tron净流出>3亿且Ethereum净流入>1.5亿且BTC入所>0→单笔风险×0.5,止损收紧1.5×ATR(取更严不叠乘)",need:"稳定币分链+BTC入所"},
+ {no:18,name:"现货CVD-价格背离",act:"价创新高但CVD不跟→禁追多",need:"逐笔成交CVD"},
+ {no:19,name:"Coinbase溢价深度负值否决",act:"溢价深度负且持续→禁新开多",need:"Coinbase溢价"},
+ {no:20,name:"期权Max Pain偏离",act:"到期临近且偏离Max Pain过大→减仓防钉住",need:"期权持仓"},
+ {no:21,name:"相关性突变组合热度",act:"持仓相关性突升→组合降风险",need:"持仓相关性(待AMD复跑)"},
+ {no:22,name:"盘口深度/价差执行门",act:"价差>0.5%或2%内深度不足单笔3倍→禁下/减量",need:"本地盘口真算"},
+ {no:23,name:"跳空/插针后冷却",act:"单根振幅>6%后冷却禁追",need:"本地K线真算"},
+ {no:24,name:"Wyckoff Spring二次测试",act:"跌破支撑后收回二次测试→多头候选(不单独下单)",need:"本地K线真算"},
+ {no:25,name:"回测过拟合与策略衰减熔断",act:"样本外衰减超限→停自动回人工",need:"回测记录"},
+ {no:26,name:"单日总亏损熔断",act:"单日亏损≥2.5%禁新开，≥3%减仓收紧止损",need:"真实盈亏数据"},
  {no:17,name:"交易所参数变更/代币解锁操作风险门",act:"72h内杠杆/保证金档位变更或持仓代币解锁,且距强平<5%或单笔最大亏损>权益1%→降杠杆/减仓,窗口内禁新开该代币多",need:"事件日历+持仓强平测算"}];
 S.rules=RULE_DEFS.map(d=>({...d,state:"wait",label:"待数据",detail:"数据加载中…"}));
 function rsi14(cs){let g=0,l=0;for(let i=cs.length-14;i<cs.length;i++){const d=cs[i].c-cs[i-1].c;d>0?g+=d:l-=d}return l?100-100/(1+g/l):70}
@@ -579,6 +735,20 @@ async function evalRules(){
  const ev17=new Date("2026-12-31T06:30:00Z").getTime(),h17=(ev17-Date.now())/36e5;
  set(17,h17>0&&h17<=72?"warn":"wait",h17>0&&h17<=72?"窗口临近·待测算":"待数据",
   h17>0?`Binance档位变更12-31 06:30 UTC(约${h17.toFixed(0)}h后)+1月1日代币解锁;持仓距强平/单笔亏损测算未接通,不冒充触发`:"参数变更窗口已过;持仓测算未接通");
+ set(18,"wait","待数据","逐笔CVD未接通,不编造");set(19,"wait","待数据","Coinbase溢价未接通,不编造");
+ set(20,"wait","待数据","期权Max Pain未接通,不编造");set(21,"wait","待数据","组合相关性待持仓数据/AMD复跑");
+ set(25,"wait","待数据","样本外回测记录未接通,自动交易保持小额上限");
+ set(26,"wait","待数据","真实单日盈亏以欧易为准,本地无完整盈亏不冒充触发");
+ try{const b=S._book;if(b?.asks?.[0]&&b?.bids?.[0]){const ask=+b.asks[0][0],bid=+b.bids[0][0],spread=(ask-bid)/bid*100;
+   const depth=b.asks.filter(d=>+d[0]<=ask*1.02).reduce((x,d)=>x+ +d[0]*+d[1],0);
+   const hit=spread>0.5||depth<(GUIDE.maxAmt||10)*3;
+   set(22,hit?"bad":"ok",hit?"已触发":"未触发",`价差${spread.toFixed(3)}% · 上方2%卖单约${fmt(depth,0)}U`)}
+  else set(22,"wait","待数据","盘口未加载")}catch(e){set(22,"wait","待数据","盘口计算失败")}
+ try{const cs=S.candles;if(cs.length>=3){const k=cs[cs.length-1],amp=(k.h-k.l)/k.o*100,hit=amp>6;
+   set(23,hit?"bad":"ok",hit?"已触发·冷却":"未触发",`最新K振幅${amp.toFixed(2)}%`);
+   const lo=Math.min(...cs.slice(-30,-1).map(x=>x.l)),spring=k.l<lo&&k.c>lo;
+   set(24,spring?"warn":"ok",spring?"候选·待确认":"未触发",spring?"跌破近30根低点后收回,仅候选不单独下单":"无Spring形态")}
+  else{set(23,"wait","待数据","K线不足");set(24,"wait","待数据","K线不足")}}catch(e){}
  if(S.view==="ai"){const sc=$("aiPage").scrollTop;renderAI(true);$("aiPage").scrollTop=sc}
  renderAIBox();renderIndex();
 }
@@ -590,12 +760,15 @@ function ruleBanLong(a){/* 已触发才拦,待数据不拦也不冒充 */
  if(a.id==="ETH"&&hit(10))return"规则10:禁新开ETH多";
  if(!["BTC","ETH"].includes(a.id)&&hit(14))return"风控否决:禁新开多"; /* 14后台保留 */
  if(hit(9))return"规则9费率分化:禁追多";
+ if(hit(22))return"规则22盘口执行门:价差/深度不合格禁下";
+ if(hit(23))return"规则23插针冷却:禁追";
+ if(hit(26))return"规则26单日亏损熔断:禁新开";
  return null}
 function ruleRiskScale(){let x=1;const hit=no=>S.rules.find(r=>r.no===no)?.state==="bad";
  if(hit(9))x=Math.min(x,.5);if(hit(13))x=Math.min(x,.5);if(hit(16))x=Math.min(x,.5);return x} /* 取更严不叠乘 */
 const VISIBLE_RULE_MAX=11; /* 12-17后台引擎保留(evalRules/ruleBanLong/ruleRiskScale照常跑),客户界面不展示不计数 */
-function rulesHTML(){const vis=S.rules.filter(r=>r.no<=VISIBLE_RULE_MAX),bad=vis.filter(r=>r.state==="bad").length,warn=vis.filter(r=>r.state==="warn").length,wait=vis.filter(r=>r.state==="wait").length;
- return`<h3>老交易员规则 8–11 · 本地引擎</h3><div class="panel">
+function rulesHTML(){const vis=S.rules.filter(r=>r.no<=VISIBLE_RULE_MAX||r.no>=18),bad=vis.filter(r=>r.state==="bad").length,warn=vis.filter(r=>r.state==="warn").length,wait=vis.filter(r=>r.state==="wait").length;
+ return`<h3>老交易员规则 8–11、18–26 · 本地引擎</h3><div class="panel">
  <p class="sub" style="margin-bottom:6px">已触发 ${bad} · 接近触发 ${warn} · 待数据 ${wait} · 能算的真算,外部数据未接如实标待数据,绝不编造触发。</p>
  ${vis.map(r=>`<div class="rule"><span class="no">${r.no}</span><div class="grow"><b>${r.name}</b><div class="act">${esc(r.act)}</div><div class="act">${esc(r.detail)}</div></div><span class="tag ${r.state}">${r.label}</span></div>`).join("")}
  <p class="src">铁律:无信号不下 · 单笔最大亏损≤权益1% · 盈亏比≥2 · ATR止损 · 样本外回测不过不下单 · 不保证盈利</p></div>`}
@@ -615,6 +788,7 @@ function renderAuto(){
  const rb=$("aiRealBtn");if(rb){rb.textContent=AIREAL.on?"🛑 停止AI接管真实账户":"🔴 AI接管真实账户（欧易·真钱）";rb.style.background=AIREAL.on?"#7a1020":"#d92d43"}}
 async function aiDecide(){
  if(!AIREAL.on||S._aiBusy)return;
+ if(!session()){aiLog("⛔ 未登录，AI不下单");return}
  if(!okxKeys()){aiLog("⛔ 未填欧易API，AI不下单");return}
  const scored=ASSETS.map(a=>[a,scoreOf(a),S.quotes[a.id]]).filter(([a,s,q])=>a.m==="crypto"&&s!=null&&q?.live);
  if(scored.length<4){aiLog("评分/真行情未齐，本轮不决策不下单");return}
@@ -631,6 +805,7 @@ async function aiDecide(){
   if(action==="hold"||amt<=0){aiLog(`✋ AI决策观望 ${a.id}：${String(d.reason||"无信号").slice(0,80)}`);return}
   if(action!=="buy"&&action!=="sell"){aiLog("AI决策格式异常，本轮不下单");return}
   if(action==="buy"&&sc<55){aiLog(`⛔ 闸门拦截：${a.id}评分${sc}<55不许AI追多`);return}
+  const council=runCouncil(a);if(action==="buy"&&council.verdict==="否决"){aiLog(`⛔ 四角色审查否决 ${a.id}`);return}
   const ban=action==="buy"?ruleBanLong(a):null;
   if(ban){aiLog(`⛔ 风控否决 ${a.id}：${ban}`);return}
   if(Date.now()-S.updated>90000||!S.live){aiLog("⛔ 行情过期，本轮不下单");return}
@@ -643,9 +818,9 @@ async function aiDecide(){
  finally{S._aiBusy=false;renderAuto()}}
 let aiTimer=null;
 function aiStart(){clearInterval(aiTimer);loadScores(true).then(()=>setTimeout(aiDecide,1500));
- aiTimer=setInterval(()=>{loadScores(true);evalRules();setTimeout(aiDecide,2000)},5*60*1000)}
+ aiTimer=setInterval(()=>{loadScores(true);loadFunnel();evalRules();checkPlans();setTimeout(aiDecide,2000)},5*60*1000)}
 document.addEventListener("click",e=>{
- if(e.target.id==="aiRealBtn"){if(AIREAL.on){AIREAL.on=false;aiSave();clearInterval(aiTimer);aiLog("🛑 AI真实接管已停止");renderAuto();return}
+ if(e.target.id==="aiRealBtn"){if(!requireLogin())return;if(AIREAL.on){AIREAL.on=false;aiSave();clearInterval(aiTimer);aiLog("🛑 AI真实接管已停止");renderAuto();return}
   if(!okxKeys()){toast("先去设置填自己的欧易API");show("set");return}
   openSheet(`<h3>🔴 AI接管真实账户 · 二次确认</h3>
    <p class="src">开启后AI每5分钟决策，过风控闸门才用你的欧易API真实下单（只现货虚拟货币）。单笔上限你定，止损必填。真钱盈亏自负，不保证盈利。</p>
@@ -657,6 +832,91 @@ document.addEventListener("click",e=>{
    AIREAL={on:true,maxAmt:Math.max(1,+$("realMax").value||10)};aiSave();
    closeSheet();aiLog("🔴 AI真实接管开启：欧易现货，单笔≤"+AIREAL.maxAmt+"U，风控闸门否决权在本地");
    aiStart();renderAuto()}}});
+
+
+/* ===== 选币漏斗 + 四角色审查 + 引导 + 安全（原创实现，学流程不抄代码文案） ===== */
+async function loadFunnel(){if(S._funnelBusy)return;S._funnelBusy=true;
+ try{const j=await fetchJSON("https://www.okx.com/api/v5/market/tickers?instType=SPOT",8000,2);
+  const all=(j.data||[]).filter(d=>d.instId.endsWith("-USDT"));
+  const rows=all.map(d=>{const last=+d.last,chg=(last/+d.open24h-1)*100,qvol=+d.volCcy24h||(+d.vol24h*last),dd=(1-last/+d.high24h)*100;
+   return{id:d.instId.replace("-USDT",""),last,chg,qvol,dd,high:+d.high24h,low:+d.low24h}});
+  const stable=["USDT","USDC","DAI","FDUSD","TUSD","USDD"];
+  const pass=rows.filter(r=>!stable.includes(r.id)&&r.qvol>=1e6&&Math.abs(r.chg)<25&&r.last>0);
+  pass.forEach(r=>{r.score=Math.max(5,Math.min(95,Math.round(45+r.dd*1.2-Math.abs(r.chg)*0.8+Math.min(15,Math.log10(r.qvol)-6)*5)))});
+  pass.sort((a,b)=>b.score-a.score);
+  S.funnel={scan:all.length,pass:pass.length,top:pass.slice(0,10),at:Date.now()};
+  localStorage.setItem("q_funnel_log",JSON.stringify({t:Date.now(),scan:all.length,pass:pass.length,top:pass.slice(0,3).map(r=>r.id)}));
+ }catch(e){S.funnel={err:"全市场扫描接口失败，如实标注，不编造榜单"}}
+ S._funnelBusy=false;if(S.view==="ai"){const sc=$("aiPage").scrollTop;renderAI(true);$("aiPage").scrollTop=sc}}
+function funnelHTML(){const f=S.funnel;
+ if(!f)return`<h3>选币漏斗 · 潜力榜</h3><div class="panel">全市场扫描中…</div>`;
+ if(f.err)return`<h3>选币漏斗 · 潜力榜</h3><div class="panel">${f.err}<br><button class="demo" id="funnelRetry">重试扫描</button></div>`;
+ const review=f.top.filter(r=>r.score>=60).length;
+ return`<h3>选币漏斗 · 潜力榜（欧易全市场真扫）</h3><div class="panel">
+ <div class="funnel"><div><b>${f.scan}</b>全市场</div><div><b>${f.pass}</b>硬筛选后</div><div><b>${f.top.length}</b>潜力前列</div><div><b>${review}</b>可送审查</div><div><b>${S.council?.verdict==="通过"?1:0}</b>审查通过</div></div>
+ <p class="src">硬筛选：剔稳定币、24h成交额&lt;100万U、单日涨跌≥25%。潜力分=距24h高点回落+量能-急涨急跌惩罚（本地公式，非收益承诺）。${bj(f.at)} 北京时间</p>
+ ${f.top.map((r,i)=>`<button class="row" data-funnel="${r.id}"><div class="grow"><div class="t">${i+1}. ${r.id}/USDT</div><div class="s">24h ${r.chg>=0?"+":""}${r.chg.toFixed(2)}% · 距高点 -${r.dd.toFixed(1)}% · 成交额 ${fmt(r.qvol/1e6,1)}M U</div></div><div style="text-align:right">${fmt(r.last)}</div><div class="score">${r.score}分</div></button>`).join("")}
+ <button class="demo" id="funnelRetry">重新扫描全市场</button></div>`}
+function runCouncil(a=S.cur){const q=S.quotes[a.id],sc=scoreOf(a);
+ const ban=a.m==="crypto"?ruleBanLong(a):"A股/美股只评分，真实下单未接券商API";
+ const stale=Date.now()-S.updated>90000||!S.live;
+ const spread=S._book?.asks?.[0]&&S._book?.bids?.[0]?(+S._book.asks[0][0]-+S._book.bids[0][0])/(+S._book.bids[0][0])*100:null;
+ const red=[ban,stale?"行情过期/未接通":null,spread!=null&&spread>0.5?"盘口价差过大":null,sc!=null&&sc<40?"评分过低":null].filter(Boolean);
+ const roles=[
+  {n:"基本面",v:sc==null?"待评分":sc>=60?"偏多":sc<=40?"偏空":"中性",c:sc==null?30:Math.min(90,40+Math.abs(sc-50)),e:q?`现价${fmt(q.price)}，24h${q.chg.toFixed(2)}%，本地评分${sc??"--"}`:"行情未齐",u:"项目/解锁/链上数据未接通"},
+  {n:"怀疑者",v:red.length?"反对":sc!=null&&sc<55?"谨慎":"不反对",c:red.length?85:55,e:red.length?red.join("；"):"未见本地红线，跌深不等于便宜",u:"下架/停摆/被盗公告未接通"},
+  {n:"技术面",v:sc==null?"待评分":sc>=60?"筑底偏多":sc<=40?"下跌通道":"横盘",c:sc==null?30:65,e:`MA/RSI综合分${sc??"--"}，规则触发${S.rules.filter(r=>r.state==="bad").length}条`,u:"多周期形态未全算"},
+  {n:"风控官",v:red.length?"🔴红线否决":"未否决",c:red.length?95:70,e:red.length?red.join("；"):`价差${spread==null?"待盘口":spread.toFixed(3)+"%"}，单笔上限${GUIDE.maxAmt}U，风险≤1%`,u:"真实盈亏/解锁日历未接通"}];
+ const verdict=red.length?"否决":sc!=null&&sc>=55?"通过":"观望";
+ S.council={id:a.id,roles,verdict,at:Date.now()};
+ const log=JSON.parse(localStorage.getItem("q_council_log")||"[]");
+ log.unshift({t:Date.now(),id:a.id,verdict,roles:roles.map(r=>r.n+":"+r.v)});localStorage.setItem("q_council_log",JSON.stringify(log.slice(0,30)));
+ return S.council}
+function councilHTML(){const c=S.council;
+ return`<h3>四角色 AI 审查 · ${S.cur.name}</h3><div class="panel">
+ <p class="src">同一证据包四方独立看，风控红线一票否决不可关；外部数据未接如实标未知，不编造。</p>
+ ${c&&c.id===S.cur.id?`<div class="kv"><span>审查结论</span><b class="${c.verdict==="通过"?"up":c.verdict==="否决"?"down":"yel"}">${c.verdict}</b></div>
+ <div class="council">${c.roles.map(r=>`<div class="role"><div class="v">${r.n} · ${r.v}</div><div class="s">把握 ${r.c}%</div><div class="s">证据：${esc(r.e)}</div><div class="s">未知：${esc(r.u)}</div></div>`).join("")}</div>`
+ :`<p class="muted">尚未审查当前标的</p>`}
+ <div class="batch"><div class="role"><b>分批建仓</b><div class="s">&lt;50U一次；≥50U先半仓，跌&gt;20%且复查无红线再补半仓</div></div><div class="role"><b>分批止盈</b><div class="s">+6%卖1/3，+12%卖1/3，余仓跟踪止盈；止损必填</div></div></div><button class="primary" id="runCouncil" style="margin-top:10px">运行四角色审查</button></div>`}
+function openGuide(){openSheet(`<h3>新手引导 · 真实交易设置</h3>
+ <p class="src">5步：1选交易所 2风险确认 3模拟100U/单笔上限 4风控档 5进交易。先模拟，无密钥不下单。</p>
+ <div class="lbl">1 选交易所</div><select id="gEx"><option value="okx" ${GUIDE.ex==="okx"?"selected":""}>欧易 OKX（真实下单已接）</option><option value="binance" ${GUIDE.ex==="binance"?"selected":""}>币安 Binance（槽位预留，未接通）</option></select>
+ <div class="lbl">2 总资金 USDT（算1%风险用）</div><input id="gCap" type="number" value="${GUIDE.capital}">
+ <div class="lbl">3 单笔上限 USDT</div><input id="gMax" type="number" value="${GUIDE.maxAmt}">
+ <div class="lbl">4 风控档</div><select id="gTier">${["稳健","均衡","进取"].map(t=>`<option ${GUIDE.tier===t?"selected":""}>${t}</option>`).join("")}</select>
+ <label class="chk"><input type="checkbox" id="gAck">5 我已了解真实交易风险，盈亏自负，不保证盈利</label>
+ <button class="primary" id="gDone" style="margin-top:12px">完成引导，进交易</button>
+ <button class="demo" onclick="closeSheet()">稍后再填</button>`);
+ $("gDone").onclick=()=>{if(!$("gAck").checked)return toast("先勾选风险确认");
+  GUIDE={done:true,ex:$("gEx").value,capital:Math.max(30,+$("gCap").value||1000),maxAmt:Math.max(1,+$("gMax").value||10),tier:$("gTier").value};
+  localStorage.setItem("q_guide",JSON.stringify(GUIDE));AIREAL.maxAmt=GUIDE.maxAmt;aiSave();closeSheet();
+  toast(GUIDE.ex==="binance"?"币安槽位未接通，真实下单仍走欧易":"引导完成，去设置填自己的欧易API");renderBoard()}}
+async function stopAll(){AIREAL.on=false;aiSave();clearInterval(aiTimer);aiLog("🛑 一键停：AI自动开仓已关");renderAuto();toast("AI已停，不再自动开仓")}
+async function clearAll(){if(!okxKeys())return toast("未填欧易API，不能清仓");
+ openSheet(`<h3>一键清仓 · 二次确认</h3><p class="src">将卖出欧易现货全部非USDT可用余额（真钱）。原有持仓保护${KEYCHK.protect?"已开：清仓前请先在设置关保护":"已关"}。</p>
+ <label class="chk"><input type="checkbox" id="clearAck">我确认一键清仓，盈亏自负</label>
+ <button class="primary stopbtn" id="clearGo" style="margin-top:12px">确认清仓</button><button class="demo" onclick="closeSheet()">取消</button>`);
+ $("clearGo").onclick=async()=>{if(!$("clearAck").checked)return toast("先勾选确认");
+  if(KEYCHK.protect)return toast("原有持仓保护开着，先去设置关掉再清仓");
+  await stopAll();$("clearGo").textContent="清仓提交中…";
+  try{const bal=await okxBalance();let n=0;
+   for(const b of bal){if(b.ccy==="USDT"||b.avail<=0||b.eq<1)continue;
+    await okxOrder("sell",{id:b.ccy,m:"crypto"},Math.max(1,b.eq),0);n++}
+   closeSheet();aiLog("🧹 一键清仓已提交 "+n+" 个币种");toast("清仓已提交 "+n+" 个币种")}
+  catch(e){toast("清仓失败："+e.message)}}}
+async function checkPlans(){if(!AIREAL.on||!okxKeys())return;
+ for(const o of S.orders.filter(x=>x.side==="buy"&&x.plan&&!x.closed)){
+  const id=o.sym.split("/")[0],q=S.quotes[id];if(!q?.live)continue;o.hi=Math.max(o.hi||o.price,q.price);
+  const gain=(q.price/o.price-1)*100;let frac=0,why="";
+  if(o.plan==="batch"&&gain>=12&&o.done<2){frac=o.done?1:1/3;why="分批止盈第二档"}
+  else if(o.plan==="batch"&&gain>=6&&!o.done){frac=1/3;why="分批止盈第一档"}
+  else if(o.plan==="once"&&o.tp&&q.price>=o.tp){frac=1;why="到止盈价"}
+  else if(o.plan==="trail"&&o.hi>o.price*1.03&&q.price<o.hi*0.97){frac=1;why="跟踪止盈回落3%"}
+  if(frac>0){try{await okxOrder("sell",{id,m:"crypto"},Math.max(1,o.amt*frac),0);
+    o.done=(o.done||0)+1;if(frac>=1)o.closed=true;
+    localStorage.setItem("q_orders",JSON.stringify(S.orders.slice(0,50)));
+    aiLog("💰 "+why+"卖出 "+id+" 约"+fmt(o.amt*frac,2)+"U")}catch(e){aiLog("止盈卖出失败如实留痕："+e.message)}}}}
 
 /* AI / board / settings */
 function aiText(){const sc=curScore(),q=S.quotes[S.cur.id];
@@ -670,13 +930,18 @@ function renderAIBox(){$("aiBox").innerHTML=aiText();$("aiMini").innerHTML=`<h3 
 function renderAI(fromScores){if(!fromScores)loadScores();let h=`<h2>AI 推荐排行</h2><p class="sub">主流币 + A股（东财/腾讯备用源·同花顺槽位）+ 美股 · 打开自动批量评分 · 点任意标的去交易 · 无信号不下单</p>`;
  for(const m of Object.keys(MARKETS)){h+=`<h3>${MARKETS[m]}</h3>`;
   h+=ASSETS.filter(a=>a.m===m).map(a=>[a,scoreOf(a)]).sort((x,y)=>(y[1]??-1)-(x[1]??-1)).map(([a,s])=>{const q=S.quotes[a.id];
-   return`<button class="row" data-go="${a.id}"><div class="grow"><div class="t">${a.name}</div><div class="s">${a.m==="ashare"?"东方财富延时 · 同花顺槽位待接":a.m==="us"?"东方财富美股延时":"欧易公开行情"} · ${s==null?"评分加载中…":s>=60?"偏多":s<=40?"偏空":"中性"}</div></div>
+   return`<button class="row" data-go="${a.id}"><div class="grow"><div class="t">${a.name}</div><div class="s">${a.m==="ashare"?"东方财富延时 · 只评分不下单 · 同花顺槽位待接":a.m==="us"?"东方财富美股延时 · 只评分不下单":"欧易公开行情 · 可真实下单"} · ${s==null?"评分加载中…":s>=60?"偏多":s<=40?"偏空":"中性"}</div></div>
    <div style="text-align:right"><div>${q?fmt(q.price):"--"}</div><div class="${q&&q.chg>=0?"up":"down"}" style="font-size:12px">${q?(q.chg>=0?"+":"")+q.chg.toFixed(2)+"%":"待行情"}</div></div><div class="score">${s==null?"--":s+"分"}</div></button>`}).join("")}
- h+=rulesHTML();
+ h+=funnelHTML()+councilHTML()+rulesHTML();
  h+=`<h3>新闻 · 东方财富快讯（北京时间）</h3><div class="panel" id="newsBox">新闻加载中…</div>
  <h3>固定 AI</h3><div class="panel">${FIXED_AI_PROXY_URL?"固定 AI 已接通，可接管客户欧易真实账户（自填API+二次确认+风控闸门）。":"固定 AI 代理未接通（FIXED_AI_PROXY_URL 为空）：当前只有本地规则引擎。免费部署：Cloudflare Workers（0元）粘贴 server/worker.js，Secret 里填 AMD_API_KEY（只放服务器），把 workers.dev 地址填到 FIXED_AI_PROXY_URL。详见包内 server/DEPLOY.md。"}<br><button class="primary" id="askAI" style="margin-top:10px">问固定 AI 老交易员</button><div id="aiAutoBox2" style="margin-top:10px"></div><div id="aiAns" style="margin-top:10px;white-space:pre-wrap">${esc(S._aiAns||"")}</div></div>`;
  $("aiPage").innerHTML=h;$("aiPage").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const a=ASSETS.find(x=>x.id===b.dataset.go);S.market=a.m;S.cur=a;buildChrome();show("trade");loadCandles()});
  loadNews();renderAuto();
+ const fr=$("funnelRetry");if(fr)fr.onclick=()=>loadFunnel();
+ $("aiPage").querySelectorAll("[data-funnel]").forEach(b=>b.onclick=()=>{const id=b.dataset.funnel;
+  S.market="crypto";S.cur=ASSETS.find(a=>a.id===id)||{id,m:"crypto",name:id+"/USDT",seed:S.funnel.top.find(r=>r.id===id)?.last||1};
+  buildChrome();show("trade");loadCandles()});
+ const rc=$("runCouncil");if(rc)rc.onclick=()=>{runCouncil();renderAI(true)};
  const ask=$("askAI");if(ask)ask.onclick=async()=>{const box=$("aiAns");
   if(!FIXED_AI_PROXY_URL){box.textContent="未接通：固定 AI 代理还没部署，本地规则评分见上方，不编造 AI 回答。";return}
   S._aiAns="老交易员思考中…";box.textContent=S._aiAns;
@@ -691,49 +956,61 @@ async function loadNews(force){const box=$("newsBox");if(!box)return;
  for(const u of urls){try{const j=await fetchJSON(u,9000,2);const list=j.data?.fastNewsList||[];if(!list.length)continue;
   const html=list.map(n=>`<div style="padding:9px 0;border-bottom:1px dashed #1e2942"><div style="font-weight:700">${esc(n.title||"快讯")}</div><div class="s" style="color:#8b96ab;font-size:13px">${esc((n.summary||"").slice(0,140))}</div><div class="src">${esc(n.showTime||"")} 北京时间 · 东方财富快讯</div></div>`).join("");
   S._newsHtml=html;localStorage.setItem("q_news_cache",html);box.innerHTML=html;return}catch(e){}}
- box.innerHTML=(cached?cached+'<p class="src">新闻接口暂时失败，以上为上次缓存。</p>':"新闻接口连接失败，如实标注，不编造新闻。")+'<button class="demo" id="newsRetry">重试加载新闻</button>';
+ box.innerHTML=(cached?cached+'<p class="src">新闻接口暂时失败，以上为上次缓存。</p>':"新闻接口暂时失败，已降级：不编造新闻，AI新闻面标待数据，可重试。")+'<button class="demo" id="newsRetry">重试加载新闻</button>';
  const rb=$("newsRetry");if(rb)rb.onclick=()=>{S._newsHtml=null;box.textContent="新闻重试中…";loadNews(true)}}
 function renderBoard(){setTimeout(renderAuto,0);const real=S.orders.filter(o=>o.ordId||String(o.sym).includes("真实"));
  $("board").innerHTML=`<h2>看板</h2><p class="sub">真实账户 · 客户自己的欧易API只存本机</p>
  <div class="panel"><div class="kv"><span>欧易API</span><b>${okxKeys()?"已填（只存本机）":"未填 · 去设置填自己的"}</b></div>
  <div class="kv"><span>真实成交记录</span><b>${real.length} 笔</b></div>
  <p class="src">余额/持仓以欧易账户为准，设置里点测试余额查看。</p></div>
- <h3>🔴 AI接管真实账户</h3><div class="panel"><div id="aiAutoBox3"></div></div>
+ <h3>🔴 AI接管真实账户</h3><div class="panel"><div id="aiAutoBox3"></div>
+ <div style="display:flex;gap:8px;margin-top:10px"><button class="primary stopbtn" id="stopAll" style="flex:1">🛑 一键停AI</button><button class="primary stopbtn" id="clearAll" style="flex:1">一键清仓</button></div>
+ <p class="src">一键停只关自动开仓；清仓卖全部非USDT余额，二次确认，原有持仓保护开着时拦截。</p></div>
+ <h3>战绩 / 日志（本地真实记录）</h3><div class="panel">
+ <div class="kv"><span>真实成交</span><b>${real.length} 笔 · 买入 ${fmt(real.filter(o=>o.side==="buy").reduce((x,o)=>x+o.amt,0),0)}U · 卖出 ${fmt(real.filter(o=>o.side==="sell").reduce((x,o)=>x+o.amt,0),0)}U</b></div>
+ <div class="kv"><span>盈亏口径</span><b>以欧易账户为准，本地不编盈亏</b></div>
+ <div class="kv"><span>最近扫描</span><b>${(()=>{try{const f=JSON.parse(localStorage.getItem("q_funnel_log")||"null");return f?bj(f.t)+" 扫"+f.scan+"过筛"+f.pass:"暂无"}catch(e){return"暂无"}})()}</b></div>
+ <div class="src">${(()=>{try{const l=JSON.parse(localStorage.getItem("q_council_log")||"[]");return l.length?l.slice(0,8).map(x=>bj(x.t)+" 审查"+x.id+"："+x.verdict).join("<br>"):"暂无审查记录，去AI页运行四角色审查"}catch(e){return""}})()}</div></div>
  <h3>复利测算</h3><div class="panel"><div class="two"><div><div class="lbl">本金</div><input id="cp" type="number" value="10000"></div>
  <div><div class="lbl">月收益%（假设）</div><input id="cr" type="number" value="3"></div></div>
  <div class="lbl">月数</div><input id="cm" type="number" value="12">
  <div class="kv" style="margin-top:10px"><span>期末约</span><b class="yel" id="cOut">--</b></div><p class="src">仅数学测算，不代表收益承诺</p></div>
  <h3>真实成交记录</h3>${real.slice(0,20).map(o=>`<div class="row"><div class="grow"><div class="t">${o.sym} ${o.side==="buy"?'<span class="up">买入</span>':'<span class="down">卖出</span>'}</div>
  <div class="s">${bj(o.t,true)} 北京时间 · 价 ${fmt(o.price)}${o.ordId?" · ordId "+o.ordId:""}</div></div><b>${fmt(o.amt,0)}</b></div>`).join("")||'<p class="muted">暂无真实成交</p>'}`;
+ const sa=$("stopAll");if(sa)sa.onclick=stopAll;const ca=$("clearAll");if(ca)ca.onclick=clearAll;
  const calc=()=>{const p=+$("cp").value||0,r=(+$("cr").value||0)/100,m=+$("cm").value||0;$("cOut").textContent=fmt(p*Math.pow(1+r,m),0)};
  ["cp","cr","cm"].forEach(id=>$(id).oninput=calc);calc()}
 function renderSettings(){const ses=JSON.parse(localStorage.getItem("quant_session")||"{}");
- $("settings").innerHTML=`<h2>设置</h2><p class="sub">已登录 ${ses.email||""} · 密钥只存本机浏览器，永不上传、永不发给 AI</p>
+ $("settings").innerHTML=`<h2>设置</h2><p class="sub">已登录 ${ses.username||ses.email||""} · 密钥只存本机浏览器，永不上传、永不发给 AI</p>
  <h3>真实交易 API（客户填自己的，只存本机）</h3>
  <div class="panel"><div class="t" style="font-weight:700">欧易 OKX 现货 · 真实下单已接</div>
   <div class="lbl">API Key</div><input type="password" id="okxKey" placeholder="只存本机浏览器" autocomplete="off">
   <div class="lbl">Secret</div><input type="password" id="okxSecret" placeholder="只存本机，永不上传/永不发AI" autocomplete="off">
   <div class="lbl">Passphrase（创建API时设的口令）</div><input type="password" id="okxPass" placeholder="只存本机" autocomplete="off">
-  <p class="src">教程：欧易官网/App → API管理 → 创建API（只开读取+交易，勿开提币）→ 把Key/Secret/Passphrase填这里保存 → 点测试余额。签名在本机算，直连欧易。</p>
+  <h3 style="margin-top:14px">Key 安全校验清单（必填）</h3>
+ ${[["noWithdraw","已关闭提币权限"],["ip","已绑定IP白名单（或确认风险）"],["spotOnly","只开读取+现货交易"],["protect","保护原有持仓（引擎不清仓）"]].map(([k,t])=>`<label class="chk"><input type="checkbox" data-chk="${k}" ${KEYCHK[k]?"checked":""}>${t}</label>`).join("")}
+ <p class="src">本机无法替交易所校验权限，以上为你本人确认；任一未勾不保存。教程：欧易官网/App → API管理 → 创建API（只开读取+交易，勿开提币）→ 把Key/Secret/Passphrase填这里保存 → 点测试余额。签名在本机算，直连欧易。</p>
   <div style="display:flex;gap:8px;margin-top:10px"><button class="primary" id="saveOkx" style="flex:1">保存到本机</button><button class="demo" id="testOkx" style="flex:1;border:1px solid #26314a;border-radius:12px">测试余额</button><button class="demo" id="clearOkx" style="flex:1;border:1px solid #26314a;border-radius:12px">清除密钥</button></div>
   <div id="okxOut" class="src" style="margin-top:8px"></div></div>
  ${["币安 Binance","火币 HTX","东方财富","同花顺"].map(n=>`<div class="panel"><div class="t" style="font-weight:700">${n} · 槽位</div><p class="src">${n.includes("东")||n.includes("同")?"A股/美股真实下单需券商API，未接通前只显示延时行情，不冒充可下单":"真实下单当前只接欧易；此交易所槽位预留"}</p></div>`).join("")}
  <h3>数据源</h3><div class="panel"><div class="kv"><span>虚拟货币</span><b>欧易公开行情</b></div>
  <div class="kv"><span>A股 / 美股</span><b>东方财富延时</b></div><div class="kv"><span>同花顺</span><b>槽位预留 · 待接</b></div>
  <div class="kv"><span>固定 AI 代理</span><b>${FIXED_AI_PROXY_URL?"已接通 · 可接管真实账户":"未接通 · 槽位预留"}</b></div><div class="kv"><span>本地规则引擎</span><b>已内置</b></div><p class="src">固定AI已接通：Cloudflare Workers 代理（密钥只放服务器Secret，页面无密钥）。</p></div>
- <button class="primary" id="saveSet">保存到本机</button>
+ <button class="demo" id="reGuide" style="border:1px solid #26314a;border-radius:12px;margin-bottom:8px">重新打开新手引导（选交易所/资金/风控档）</button><button class="primary" id="saveSet">保存到本机</button>
  <button class="demo" id="logout">退出登录</button>`;
  const kk=okxKeys();if(kk){$("okxKey").value=kk.key||"";$("okxSecret").value=kk.secret||"";$("okxPass").value=kk.pass||"";$("okxOut").textContent="本机已保存欧易API（不显示原文）"}
- $("saveOkx").onclick=()=>{const v={key:$("okxKey").value.trim(),secret:$("okxSecret").value.trim(),pass:$("okxPass").value.trim()};
+ $("settings").querySelectorAll("[data-chk]").forEach(c=>c.onchange=()=>{KEYCHK[c.dataset.chk]=c.checked;localStorage.setItem("q_key_check",JSON.stringify(KEYCHK))});
+ $("saveOkx").onclick=()=>{if(!KEYCHK.noWithdraw||!KEYCHK.ip||!KEYCHK.spotOnly)return toast("先勾完Key安全校验：关提币/IP白名单/只现货");const v={key:$("okxKey").value.trim(),secret:$("okxSecret").value.trim(),pass:$("okxPass").value.trim()};
   if(!v.key||!v.secret||!v.pass)return toast("Key/Secret/Passphrase三项都要填");
   localStorage.setItem("q_okx_keys",JSON.stringify(v));toast("欧易API已保存到本机");$("okxOut").textContent="已保存到本机，点测试余额验证"};
  $("clearOkx").onclick=()=>{localStorage.removeItem("q_okx_keys");$("okxKey").value=$("okxSecret").value=$("okxPass").value="";toast("本机密钥已清除")};
  $("testOkx").onclick=async()=>{$("okxOut").textContent="查询余额中…";try{const b=await okxBalance();$("okxOut").textContent=b.length?b.map(x=>x.ccy+" 可用"+fmtQty(x.avail)).join(" · "):"账户无余额"}catch(e){$("okxOut").textContent="失败："+e.message}};
+ const rg=$("reGuide");if(rg)rg.onclick=openGuide;
  $("saveSet").onclick=()=>toast("设置已保存到本机");
  $("logout").onclick=()=>{AIREAL.on=false;aiSave();clearInterval(aiTimer);localStorage.removeItem("quant_session");location.reload()}}
 if(AIREAL.on){aiTimer=setInterval(()=>{loadScores(true);evalRules();setTimeout(aiDecide,2000)},5*60*1000)}
 /* boot：登录首屏先行，永不自动跳过登录页 */
-const ses=JSON.parse(localStorage.getItem("quant_session")||"null");
-const remembered=localStorage.getItem("quant_remember_email");if(remembered)$("email").value=remembered;
-if(ses&&ses.expiresAt>Date.now()&&ses.email){if(!remembered)$("email").value=ses.email;$("loginErr").textContent="上次登录 "+ses.email+"，输密码进入"}
+const ses=session();
+const remembered=localStorage.getItem("quant_remember_email");if(remembered)$("username").value=remembered;
+if(ses){const who=ses.username||ses.email;if(!remembered)$("username").value=who;$("loginErr").textContent="上次登录 "+who+"，输密码进入"}
 </script></body></html>
